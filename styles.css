@@ -1,0 +1,374 @@
+:root {
+    --bg: #f7f7f7;
+    --text: #111111;
+    --muted: #777777;
+    --card: rgba(255, 255, 255, 0.95);
+    --border: #e3e3e3;
+    --accent: #111111;
+}
+
+/* RESET SIMPLE */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    padding-top: 80px;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    padding: 10px 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(247, 247, 247, 0.98),
+        rgba(247, 247, 247, 0.9),
+        rgba(247, 247, 247, 0.6),
+        transparent
+    );
+    backdrop-filter: blur(8px);
+}
+
+.hero-controls {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.control-surface {
+    background: var(--card);
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(5px);
+}
+
+.search-box {
+    flex: 1;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    padding: 6px 16px;
+}
+
+.search-icon {
+    margin-right: 10px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.search-input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-size: 13px;
+    color: inherit;
+}
+
+.search-input::placeholder {
+    color: var(--muted);
+}
+
+.options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.option-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+}
+
+.avatar-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.lang-select {
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    outline: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.hero-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.content {
+    padding: 32px 60px 60px;
+}
+
+.results-title {
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 24px 0 16px;
+    color: var(--muted);
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 28px;
+    margin-top: 24px;
+}
+
+/* Carte globale */
+.artist-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 14px 14px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+
+    /* effet 3D */
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.artist-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.12);
+}
+
+/* Cover façon album */
+.artist-cover {
+    width: 100%;
+    aspect-ratio: 1 / 1;               /* toujours carré */
+    border-radius: 18px;
+    background: linear-gradient(135deg, #ff9acb, #9f7bff);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 40px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 10px;
+
+    /* petite ombre pour détacher la cover dans la carte */
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* Conteneur texte sous la cover */
+.artist-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* ligne nom + pill GROUPE/SOLO */
+.artist-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.artist-name {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.2;
+    color: var(--text);
+}
+
+/* petit badge rectangulaire */
+.artist-pill {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* année + nb membres */
+.artist-meta {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* tagline optionnelle si un jour tu l’utilises */
+.artist-tagline {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* Responsive : on réduit un peu la taille sur mobile */
+@media (max-width: 700px) {
+    .results-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 18px;
+    }
+
+    .artist-card {
+        border-radius: 20px;
+        padding: 10px 10px 12px;
+    }
+
+    .artist-cover {
+        border-radius: 16px;
+        font-size: 30px;
+    }
+
+    .artist-name {
+        font-size: 13px;
+    }
+}
+
+.results-empty {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* ───────── MODALE LOGIN ───────── */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.modal {
+    background: var(--card);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    padding: 20px 22px;
+    width: 320px;
+    max-width: 90vw;
+    box-sizing: border-box;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.modal-label {
+    font-size: 12px;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+.modal-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: inherit;
+    outline: none;
+    font-size: 13px;
+}
+
+.modal-submit {
+    margin-top: 12px;
+    width: 100%;
+    border-radius: 999px;
+    border: none;
+    padding: 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent);
+    color: white;
+}
+
+.modal-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ───────── RESPONSIVE ───────── */
+
+@media (max-width: 900px) {
+    body {
+        padding-top: 96px;
+    }
+
+    .hero-controls {
+        padding: 0 18px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .content {
+        padding: 24px 18px 40px;
+    }
+}
