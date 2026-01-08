@@ -554,6 +554,7 @@ body.detail-open #results-page {
   margin-top: 6px;
 }
 
+{
 @media (max-width: 900px) {
   .artist-detail {
     padding: 24px 18px 40px;
