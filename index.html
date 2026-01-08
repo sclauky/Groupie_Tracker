@@ -42,8 +42,7 @@
 
 <!-- HERO AVEC TON IMAGE CANVA -->
 <section class="hero">
-    <!-- mets bien le bon nom de fichier ici -->
-    <img src="assets/img/interface.png" alt="Groupie Tracker interface" class="hero-img">
+    <img src="assets/interface.png" alt="Groupie Tracker interface" class="hero-img">
 </section>
 
 <!-- CONTENU / RÉSULTATS -->
@@ -139,6 +138,88 @@
         }
     }
 
+    function createArtistCard(artist, lang) {
+        const card = document.createElement("article");
+        card.className = "artist-card";
+
+        if (artist.id != null) {
+            card.dataset.id = artist.id;
+        }
+
+        // COVER
+        const cover = document.createElement("div");
+        cover.className = "artist-cover";
+
+        if (artist.image) {
+            cover.style.backgroundImage = "url(" + artist.image + ")";
+        } else {
+            const initial = (artist.name || "?").charAt(0).toUpperCase();
+            cover.textContent = initial;
+        }
+
+        // Bouton play (pour plus tard, quand vous aurez les extraits)
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "artist-play-btn";
+        playBtn.innerHTML = "▶";
+        cover.appendChild(playBtn);
+
+        card.appendChild(cover);
+
+        // INFOS TEXTE
+        const info = document.createElement("div");
+        info.className = "artist-info";
+
+        const row = document.createElement("div");
+        row.className = "artist-row";
+
+        const name = document.createElement("div");
+        name.className = "artist-name";
+        name.textContent = artist.name || "Unknown artist";
+
+        const pill = document.createElement("span");
+        pill.className = "artist-pill";
+
+        let membersCount = 0;
+        if (Array.isArray(artist.members)) {
+            membersCount = artist.members.length;
+        } else if (typeof artist.members_count === "number") {
+            membersCount = artist.members_count;
+        }
+        pill.textContent = membersCount > 1 ? "Groupe" : "Solo";
+
+        row.appendChild(name);
+        row.appendChild(pill);
+        info.appendChild(row);
+
+        const meta = document.createElement("div");
+        meta.className = "artist-meta";
+
+        const year = artist.creationDate || artist.creation_date || "";
+        const parts = [];
+
+        if (year) parts.push(year);
+        if (membersCount) parts.push(membersCount + " membres");
+
+        meta.textContent = parts.join(" • ");
+        info.appendChild(meta);
+
+        card.appendChild(info);
+
+        // ✅ CLIC SUR LA CARTE → PAGE DÉTAIL
+        card.addEventListener("click", function (e) {
+            // si on clique sur le bouton play : plus tard on fera la musique
+            if (e.target.closest(".artist-play-btn")) {
+                console.log("Play stub pour", artist.name);
+                return;
+            }
+            if (!artist.id) return;
+            window.location.href = "artist.html?id=" + encodeURIComponent(artist.id);
+        });
+
+        return card;
+    }
+
     function renderResults(artists, lang) {
         results.innerHTML = "";
         results.dataset.hasContent = "1";
@@ -150,86 +231,12 @@
             return;
         }
 
-        console.log(artists);
-
         artists.forEach(function (artist) {
-            const card = document.createElement("article");
-            card.className = "artist-card";
-
-            // ----- COVER (image ou lettre, façon Spotify) -----
-            const cover = document.createElement("div");
-            cover.className = "artist-cover";
-
-            if (artist.image) {
-                // si un jour l’API envoie une image
-                cover.classList.add("artist-cover--image");
-                cover.style.backgroundImage = "url(" + artist.image + ")";
-            } else {
-                // sinon : lettre de l’artiste dans un dégradé
-                const initial = (artist.name || "?").charAt(0).toUpperCase();
-                cover.textContent = initial;
-            }
-
-            card.appendChild(cover);
-
-            // ----- INFOS TEXTE -----
-            const info = document.createElement("div");
-            info.className = "artist-info";
-
-            // ligne titre + petit badge “groupe / solo”
-            const row = document.createElement("div");
-            row.className = "artist-row";
-
-            const name = document.createElement("div");
-            name.className = "artist-name";
-            name.textContent = artist.name || "Unknown artist";
-
-            const pill = document.createElement("span");
-            pill.className = "artist-pill";
-
-            let membersCount = 0;
-            if (Array.isArray(artist.members)) {
-                membersCount = artist.members.length;
-            } else if (typeof artist.members_count === "number") {
-                membersCount = artist.members_count;
-            }
-
-            pill.textContent = membersCount > 1 ? "Groupe" : "Solo";
-
-            row.appendChild(name);
-            row.appendChild(pill);
-            info.appendChild(row);
-
-            // meta : année + nb membres
-            const meta = document.createElement("div");
-            meta.className = "artist-meta";
-
-            const year = artist.creationDate || artist.creation_date || "";
-            const parts = [];
-
-            if (year) {
-                parts.push(year);
-            }
-            if (membersCount) {
-                parts.push(membersCount + " membres");
-            }
-
-            meta.textContent = parts.join(" • ");
-            info.appendChild(meta);
-
-            if (artist.tagline) {
-                const tagline = document.createElement("div");
-                tagline.className = "artist-tagline";
-                tagline.textContent = artist.tagline;
-                info.appendChild(tagline);
-            }
-
-            card.appendChild(info);
+            const card = createArtistCard(artist, lang);
             results.appendChild(card);
         });
     }
 
-    // 🔹 Charge tous les artistes (pour l'affichage par défaut)
     function loadArtists(lang) {
         const currentLang = lang || langSelect.value || "fr";
 
@@ -244,7 +251,6 @@
             });
     }
 
-    // 🔹 Recherche (filtre) – si champ vide → on recharge tous les artistes
     function performSearch(query) {
         const lang = langSelect.value || "fr";
 
@@ -256,6 +262,11 @@
         fetch("/api/artists?search=" + encodeURIComponent(query))
             .then(function (res) { return res.json(); })
             .then(function (data) {
+                // ✨ si un seul artiste trouvé → aller direct sur la page détail
+                if (data.length === 1 && data[0].id != null) {
+                    window.location.href = "artist.html?id=" + encodeURIComponent(data[0].id);
+                    return;
+                }
                 renderResults(data, lang);
             })
             .catch(function () {
@@ -280,13 +291,13 @@
         const lang = e.target.value;
         localStorage.setItem("lang", lang);
         applyLanguage(lang);
-        // si tu veux, tu peux aussi relancer loadArtists(lang) ici
+        loadArtists(lang);
     });
 
     // Langue par défaut + chargement initial des artistes
     const defaultLang = langSelect.value || "fr";
     applyLanguage(defaultLang);
-    loadArtists(defaultLang);   // 👈 ici : tous les artistes dès l’arrivée sur la page
+    loadArtists(defaultLang);
 
     // --- Gestion modale compte ---
     accountBtn.addEventListener("click", function () {

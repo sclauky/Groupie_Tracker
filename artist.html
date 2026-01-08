@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>artiste – groupie tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="artist.css">
+</head>
+<body>
+  <div class="artist-page">
+
+    <header class="artist-header">
+      <button class="back-btn" onclick="window.location.href='index.html'">
+        ← retour aux résultats
+      </button>
+      <h1 id="artist-name">nom de l'artiste</h1>
+      <p id="artist-type" class="muted"></p>
+    </header>
+
+    <main class="artist-layout">
+      <section class="player-card">
+        <div class="disc-zone">
+          <div class="disc"></div>
+          <img id="artist-image" class="cover" src="" alt="">
+        </div>
+
+        <div class="player-infos">
+          <h2 id="album-title">album / meilleure chanson</h2>
+          <p id="now-playing">en lecture : <span id="track-title"></span></p>
+
+          <div class="timeline">
+            <span id="current-time">0:00</span>
+            <div class="bar">
+              <div class="progress"></div>
+            </div>
+            <span id="total-time">3:51</span>
+          </div>
+
+          <div class="controls">
+            <button id="prev-btn">⏮</button>
+            <button id="play-btn">▶</button>
+            <button id="next-btn">⏭</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tracks-card">
+        <h3>morceaux</h3>
+        <ul id="track-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // récupérer l'id dans l'URL: artist.html?id=123
+    const params = new URLSearchParams(window.location.search);
+    const artistId = params.get("id");
+
+    if (!artistId) {
+      // si quelqu'un vient sur la page sans id → retour
+      window.location.href = "index.html";
+    }
+
+    const API_URL = `http://localhost:8080/artists/${artistId}`; // adapte si besoin
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(artist => {
+        document.getElementById("artist-name").textContent = artist.name;
+        document.getElementById("artist-type").textContent = artist.type || "";
+        document.getElementById("artist-image").src = artist.image;
+        document.getElementById("artist-image").alt = artist.name;
+
+        if (artist.tracks && artist.tracks.length > 0) {
+          const trackList = document.getElementById("track-list");
+          artist.tracks.forEach((track, index) => {
+            const li = document.createElement("li");
+            li.textContent = track.title + " – " + track.duration;
+            li.dataset.index = index;
+            trackList.appendChild(li);
+          });
+
+          document.getElementById("track-title").textContent = artist.tracks[0].title;
+        }
+      })
+      .catch(err => console.error(err));
+  </script>
+</body>
+</html>
