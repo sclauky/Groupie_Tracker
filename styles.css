@@ -95,8 +95,10 @@ body.detail-open {
 }
 
 .search-box {
-  flex: 1;
-  max-width: 420px;
+  /* Limiter la largeur sur desktop pour ne pas occuper tout l'espace */
+  flex: 0 1 480px;
+  max-width: 480px;
+  width: min(100%, 480px);
   display: flex;
   align-items: center;
   padding: 6px 16px;
@@ -506,6 +508,13 @@ Le point clé pour éviter ton problème :
     padding: 0 18px;
     flex-direction: column;
     align-items: stretch;
+  }
+
+  /* Barre de recherche en pleine largeur sur mobile */
+  .search-box {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
   }
 
   .content {

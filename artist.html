@@ -2,15 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>artiste – groupie tracker</title>
+  <title data-i18n="pageTitleArtist">artiste – groupie tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="artist.css">
+  <script src="/assets/js/i18n.js" defer></script>
 </head>
 <body>
   <div class="artist-page">
 
     <header class="artist-header">
-      <button class="back-btn" onclick="window.location.href='index.html'">
+      <button class="back-btn" data-i18n="backToResults" onclick="window.location.href='index.html'">
         ← retour aux résultats
       </button>
       <h1 id="artist-name">nom de l'artiste</h1>
@@ -26,7 +27,10 @@
 
         <div class="player-infos">
           <h2 id="album-title">album / meilleure chanson</h2>
-          <p id="now-playing">en lecture : <span id="track-title"></span></p>
+          <p id="now-playing">
+            <span data-i18n="nowPlayingPrefix">en lecture :</span>
+            <span id="track-title"></span>
+          </p>
 
           <div class="timeline">
             <span id="current-time">0:00</span>
@@ -45,44 +49,46 @@
       </section>
 
       <section class="tracks-card">
-        <h3>morceaux</h3>
+        <h3 data-i18n="tracksTitle">morceaux</h3>
         <ul id="track-list"></ul>
       </section>
     </main>
   </div>
 
   <script>
-    // récupérer l'id dans l'URL: artist.html?id=123
-    const params = new URLSearchParams(window.location.search);
-    const artistId = params.get("id");
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      const artistId = params.get("id");
 
-    if (!artistId) {
-      // si quelqu'un vient sur la page sans id → retour
-      window.location.href = "index.html";
-    }
+      if (!artistId) {
+        window.location.href = "index.html";
+        return;
+      }
 
-    const API_URL = `/api/artists`; // récupère tous les artistes
+      const activeLang = (window.I18N && window.I18N.getLang()) || "fr";
+      if (window.I18N) {
+        window.I18N.applyTranslations(activeLang);
+      }
 
-    fetch(API_URL)
-      .then(res => res.json())
-      .then(artists => {
-        // trouver l'artiste avec l'ID donné
-        const artist = artists.find(a => a.id == artistId);
-        if (!artist) {
-          window.location.href = "index.html";
-          return;
-        }
-        
-        document.getElementById("artist-name").textContent = artist.name;
-        document.getElementById("artist-type").textContent = artist.creationDate || "";
-        document.getElementById("artist-image").src = artist.image;
-        document.getElementById("artist-image").alt = artist.name;
-        document.getElementById("album-title").textContent = artist.firstAlbum || "album";
+      const API_URL = "/api/artists";
 
-        // optionnel: si des tracks existent, on les affiche
-        // pour maintenant, juste afficher le premier album
-      })
-      .catch(err => console.error("Erreur API:", err));
+      fetch(API_URL)
+        .then(function (res) { return res.json(); })
+        .then(function (artists) {
+          const artist = artists.find(function (a) { return a.id == artistId; });
+          if (!artist) {
+            window.location.href = "index.html";
+            return;
+          }
+
+          document.getElementById("artist-name").textContent = artist.name;
+          document.getElementById("artist-type").textContent = artist.creationDate || "";
+          document.getElementById("artist-image").src = artist.image;
+          document.getElementById("artist-image").alt = artist.name;
+          document.getElementById("album-title").textContent = artist.firstAlbum || "album";
+        })
+        .catch(function (err) { console.error("Erreur API:", err); });
+    });
   </script>
 </body>
 </html>
