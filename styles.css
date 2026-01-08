@@ -15,12 +15,17 @@
     box-sizing: border-box;
 }
 
+html {
+    overflow-x: hidden;
+}
+
 body {
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
+    overflow-x: hidden;
 }
 
 /* quand on est sur la page détail, on peut plus tard changer le fond si tu veux */
@@ -39,10 +44,19 @@ body.detail-open {
     z-index: 40;
     padding: 10px 0;
     margin: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.10) 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+    background: rgba(255, 255, 255, 0.82);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.4);
     border-radius: 0;
+}
+
+/* Anti-blur safeguard: enforce no blur on navbar or its pseudo-elements */
+.top-nav,
+.top-nav::before,
+.top-nav::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
 }
 
 .hero-controls {
@@ -60,7 +74,6 @@ body.detail-open {
     background: var(--card);
     border-radius: 999px;
     border: 1px solid var(--border);
-    backdrop-filter: blur(5px);
 }
 
 .search-box {
@@ -136,6 +149,14 @@ body.detail-open {
     width: 100%;
     overflow: hidden;
     height: 100vh;
+    min-height: 100vh;
+}
+
+@supports (height: 100svh) {
+    .hero {
+        height: 100svh;
+        min-height: 100svh;
+    }
 }
 
 .hero-img {
@@ -353,8 +374,7 @@ body.detail-open {
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.5);
     display: none;
     align-items: center;
     justify-content: center;
@@ -434,18 +454,10 @@ body.detail-open {
 /* ───────── RESPONSIVE ───────── */
 
 @media (max-width: 900px) {
-    body {
-        padding-top: 96px;
-    }
-
     .hero-controls {
         padding: 0 18px;
         flex-direction: column;
         align-items: stretch;
-    }
-
-    .hero {
-        height: calc(100vh - 96px);
     }
 
     .content {

@@ -61,29 +61,28 @@
       window.location.href = "index.html";
     }
 
-    const API_URL = `http://localhost:8080/artists/${artistId}`; // adapte si besoin
+    const API_URL = `/api/artists`; // récupère tous les artistes
 
     fetch(API_URL)
       .then(res => res.json())
-      .then(artist => {
+      .then(artists => {
+        // trouver l'artiste avec l'ID donné
+        const artist = artists.find(a => a.id == artistId);
+        if (!artist) {
+          window.location.href = "index.html";
+          return;
+        }
+        
         document.getElementById("artist-name").textContent = artist.name;
-        document.getElementById("artist-type").textContent = artist.type || "";
+        document.getElementById("artist-type").textContent = artist.creationDate || "";
         document.getElementById("artist-image").src = artist.image;
         document.getElementById("artist-image").alt = artist.name;
+        document.getElementById("album-title").textContent = artist.firstAlbum || "album";
 
-        if (artist.tracks && artist.tracks.length > 0) {
-          const trackList = document.getElementById("track-list");
-          artist.tracks.forEach((track, index) => {
-            const li = document.createElement("li");
-            li.textContent = track.title + " – " + track.duration;
-            li.dataset.index = index;
-            trackList.appendChild(li);
-          });
-
-          document.getElementById("track-title").textContent = artist.tracks[0].title;
-        }
+        // optionnel: si des tracks existent, on les affiche
+        // pour maintenant, juste afficher le premier album
       })
-      .catch(err => console.error(err));
+      .catch(err => console.error("Erreur API:", err));
   </script>
 </body>
 </html>

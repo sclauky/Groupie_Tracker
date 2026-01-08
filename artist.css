@@ -1,0 +1,178 @@
+/* Styles pour la page artiste */
+:root {
+    --bg: #f7f7f7;
+    --text: #111111;
+    --muted: #777777;
+    --card: rgba(255, 255, 255, 0.95);
+    --border: #e3e3e3;
+    --accent: #111111;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.artist-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.artist-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.back-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.back-btn:hover {
+    opacity: 0.9;
+}
+
+.artist-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.artist-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+@media (max-width: 768px) {
+    .artist-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.player-card,
+.tracks-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 30px;
+}
+
+.disc-zone {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 20px;
+}
+
+.disc {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #333, #666);
+}
+
+.cover {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.player-infos h2 {
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+}
+
+#now-playing {
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.timeline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    position: relative;
+}
+
+.progress {
+    position: absolute;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    width: 30%;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.controls button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.controls button:hover {
+    opacity: 0.9;
+}
+
+.tracks-card h3 {
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+}
+
+#track-list {
+    list-style: none;
+}
+
+#track-list li {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+}
+
+#track-list li:hover {
+    background: var(--bg);
+}
+
+#track-list li:last-child {
+    border-bottom: none;
+}

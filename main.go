@@ -53,8 +53,10 @@ func filterArtists(artists []Artist, query string) []Artist {
 }
 
 func main() {
-	// route API pour le front
-	http.HandleFunc("/api/artists", func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+
+	// Routes API avec préfixe /api/ - PRIORITAIRE
+	mux.HandleFunc("/api/artists", func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query().Get("search")
 
 		artists, err := fetchArtists()
@@ -72,10 +74,24 @@ func main() {
 		}
 	})
 
-	// sert les fichiers (index.html, styles.css, etc.)
-	fs := http.FileServer(http.Dir("."))
-	http.Handle("/", fs)
+	// Fichiers statiques (CSS, HTML, assets)
+	staticFiles := http.FileServer(http.Dir("."))
+	mux.Handle("/styles.css", staticFiles)
+	mux.Handle("/artist.css", staticFiles)
+	mux.Handle("/artist.html", staticFiles)
+	mux.Handle("/assets/", staticFiles)
+
+	// Route racine : sert explicitement index.html
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			http.ServeFile(w, r, "index.html")
+			return
+		}
+
+		staticFiles.ServeHTTP(w, r)
+	})
 
 	log.Println("serveur sur http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Println("fichiers statiques servis depuis:", ".")
+	log.Fatal(http.ListenAndServe(":8080", mux))
 }
