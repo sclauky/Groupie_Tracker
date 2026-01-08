@@ -19,7 +19,6 @@ type Artist struct {
 	Relations    string   `json:"relations"`
 }
 
-// Récupère tous les artistes depuis l'API groupie
 func fetchArtists() ([]Artist, error) {
 	resp, err := http.Get("https://groupietrackers.herokuapp.com/api/artists")
 	if err != nil {
@@ -34,7 +33,6 @@ func fetchArtists() ([]Artist, error) {
 	return artists, nil
 }
 
-// Filtre les artistes par nom
 func filterArtists(artists []Artist, query string) []Artist {
 	if query == "" {
 		return artists
@@ -54,7 +52,8 @@ func filterArtists(artists []Artist, query string) []Artist {
 func main() {
 	mux := http.NewServeMux()
 
-	// 1) API - prioritaire
+	// ========== ROUTES API ==========
+	// Toutes les routes API sous /api/* pour éviter conflit avec fichiers statiques
 	mux.HandleFunc("/api/artists", func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query().Get("search")
 
@@ -73,24 +72,32 @@ func main() {
 		}
 	})
 
-	// 2) Statique - sert TOUT depuis le dossier du projet
-	// Important: tes chemins HTML doivent idéalement être en absolu:
-	// /styles.css, /assets/img/interface.png, etc.
-	static := http.FileServer(http.Dir("."))
+	// ========== FICHIERS STATIQUES ==========
+	// Serveur de fichiers statiques depuis la racine du projet
+	fs := http.FileServer(http.Dir("."))
 
-	// 3) Route racine: force / -> index.html (et /index.html aussi)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		// si on arrive sur / ou /index.html, on sert index.html
+		// Route principale : servir index.html
 		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
 			http.ServeFile(w, r, "index.html")
 			return
 		}
 
-		// sinon, on laisse le serveur statique gérer (css, assets, artist.html, etc.)
-		static.ServeHTTP(w, r)
+		// Éviter de servir les fichiers Go et git
+		if strings.HasSuffix(r.URL.Path, ".go") || strings.Contains(r.URL.Path, ".git") {
+			http.NotFound(w, r)
+			return
+		}
+
+		// Servir tous les autres fichiers statiques (CSS, JS, images, etc.)
+		fs.ServeHTTP(w, r)
 	})
 
-	log.Println("serveur sur http://localhost:8080")
-	log.Println("statique servi depuis: .")
+	log.Println("========================================")
+	log.Println("Serveur Groupie Tracker démarré")
+	log.Println("URL: http://localhost:8080")
+	log.Println("API: http://localhost:8080/api/artists")
+	log.Println("Fichiers statiques servis depuis: .")
+	log.Println("========================================")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }

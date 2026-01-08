@@ -32,6 +32,9 @@ body {
   background: var(--bg);
   color: var(--text);
   overflow-x: hidden;
+  
+  /* Assurer que le body ne crée pas d'espace au-dessus de la navbar */
+  padding-top: 0;
 }
 
 /* quand on est sur la page détail, on peut plus tard changer le fond si tu veux */
@@ -48,32 +51,29 @@ body.detail-open {
   top: 0;
   left: 0;
   right: 0;
-  width: 100%;
-  z-index: 999; /* au-dessus du hero */
-  margin: 0;
-  padding: 10px 0;
-
-  /* effet vitre sans flou */
-  background: var(--nav-bg);
-
-  /* démarcation visible */
-  border-bottom: 1px solid var(--nav-border);
-
-  /* petit “liseré” clair en haut comme iOS */
-  box-shadow:
-    0 10px 28px var(--nav-shadow),
-    inset 0 1px 0 var(--nav-highlight);
-
-  border-radius: 0;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  
+  /* Effet glass transparent pour voir l'image hero derrière */
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  
+  /* Bordure subtile pour la démarcation */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  
+  /* Toujours au-dessus du hero */
+  z-index: 1000;
+  
+  /* Transition douce */
+  transition: background 0.3s ease, backdrop-filter 0.3s ease;
 }
 
-/* Anti-blur total (important) */
-.top-nav,
-.top-nav::before,
-.top-nav::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
+/* Améliorer la lisibilité du texte dans la navbar glass */
+.top-nav * {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
 /* Contenu interne navbar */
@@ -165,41 +165,84 @@ body.detail-open {
    ========================= */
 
 /*
-IMPORTANT :
-- la navbar est FIXED et DOIT overlay le hero
-- donc : PAS de padding-top sur body, PAS de margin-top qui pousse le hero
-- le hero prend exactement la hauteur du viewport (donc il "s'arrête" en bas)
+STRUCTURE DU HERO (OVERLAP AVEC NAVBAR) :
+- La navbar est fixed et transparente (glass effect)
+- L'image du hero passe DERRIÈRE la navbar (pas de margin-top)
+- Le hero commence à y=0 pour que l'image soit visible à travers la navbar
+- Padding-top sur le contenu du hero pour que le texte ne soit pas caché
+- object-position: top center pour rogner le bas plutôt que le haut
 */
 .hero {
-  position: relative;
-  width: 100%;
+  /* Commencer en haut de la page (derrière navbar) */
+  margin-top: 0;
+  padding: 0;
+  
+  /* Hauteur contrôlée (75-85vh pour laisser voir le contenu après) */
+  height: 80vh;
+  min-height: 600px;
+  
+  /* Empêcher tout débordement de l'image */
   overflow: hidden;
-
-  height: 100vh;
-  min-height: 100vh;
+  
+  /* Position relative pour le contexte de stacking */
+  position: relative;
+  
+  /* Fond de secours */
+  background: var(--bg);
+  
+  /* Largeur complète sans marges */
+  width: 100%;
 }
 
-/* préférer la hauteur dynamique si supportée */
-@supports (height: 100dvh) {
-  .hero {
-    height: 100dvh;
-    min-height: 100dvh;
-  }
-}
-@supports (height: 100svh) {
-  .hero {
-    height: 100svh;
-    min-height: 100svh;
-  }
-}
-
-/* l’image remplit le hero, centrée, sans déformation */
+/* Image du hero : remplissage parfait sans marges */
 .hero-img {
+  /* Occuper 100% du conteneur hero sans marges */
   width: 100%;
   height: 100%;
-  display: block;
+  
+  /* Rogner proprement sans déformation ni marges sur les côtés */
   object-fit: cover;
-  object-position: center;
+  
+  /* IMPORTANT: Garder le haut visible, rogner le bas si nécessaire */
+  object-position: top center;
+  
+  /* Éliminer l'espace inline */
+  display: block;
+  
+  /* Position absolue pour passer derrière le padding-top */
+  position: absolute;
+  top: 0;
+  left: 0;
+  
+  /* Performances */
+  pointer-events: none;
+  
+  /* Empêcher la sélection */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Contenu du hero : texte/boutons décalés sous la navbar */
+.hero-content {
+  /* Position relative pour être au-dessus de l'image */
+  position: relative;
+  z-index: 1;
+  
+  /* Décaler vers le bas pour ne pas être caché par la navbar */
+  padding-top: var(--nav-height);
+  
+  /* Centrer horizontalement */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: 60px;
+  padding-right: 60px;
+  
+  /* Permettre au contenu d'être interactive */
+  pointer-events: auto;
+  
+  /* Couleur du texte pour contraste */
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 /* =========================
@@ -212,9 +255,11 @@ Le point clé pour éviter ton problème :
 - le contenu arrive après le hero, naturellement
 */
 .content {
-  padding: 32px 60px 60px;
   margin-top: 0;
+  padding: 32px 60px 60px;
 }
+
+/* ...existing content styles... */
 
 .results-title {
   font-size: 14px;
