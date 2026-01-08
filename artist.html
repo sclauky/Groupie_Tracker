@@ -54,19 +54,17 @@
       </aside>
 
       <div class="artist-content">
-        <div class="content-topbar">
-          <button class="back-btn" onclick="window.location.href='/index.html'">← Retour</button>
-        </div>
-
         <section id="overview" class="hero-card">
           <div class="hero-left">
             <h1 id="artist-name">Nom de l'artiste</h1>
             <p id="artist-type" class="muted"></p>
-            <div id="artist-chips" class="chips"></div>
-            <p id="artist-description" class="description">Une brève description de l'artiste. Si aucune information n'est disponible, ce texte sert de placeholder élégant.</p>
-            <div class="hero-actions">
-              <a href="#concerts" class="btn primary">Voir concerts</a>
-              <a href="#relations" class="btn secondary">Relations / Dates</a>
+            <p id="artist-description" class="description"></p>
+            <div class="artist-actions-row">
+              <div class="artist-ctas">
+                <a href="#concerts" class="btn primary">Concerts</a>
+                <a href="#relations" class="btn secondary">Relations</a>
+              </div>
+              <div class="artist-meta-chips" id="artist-chips"></div>
             </div>
           </div>
           <div class="hero-right">
@@ -106,6 +104,25 @@
       "Metallica": "linear-gradient(135deg, #d4d4d4 0%, #a8a8a8 50%, #c0c0c0 100%)",
       "Arctic Monkeys": "linear-gradient(135deg, #e8d4ff 0%, #d4e4ff 50%, #d4d7ff 100%)"
     };
+
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? (parseInt(result[1], 16) + ", " + parseInt(result[2], 16) + ", " + parseInt(result[3], 16)) : "212, 164, 255";
+    }
+
+    function extractAccentColorFromArtist(artistName) {
+      const accentMap = {
+        "Rihanna": "#e8d4ff",
+        "Pink Floyd": "#d4c5ff",
+        "Scorpions": "#ff8888",
+        "Imagine Dragons": "#ffb3d9",
+        "The Black Keys": "#8b7355",
+        "Queens Of The Stone Age": "#d4a5ff",
+        "Metallica": "#a8a8a8",
+        "Arctic Monkeys": "#d4e4ff"
+      };
+      return accentMap[artistName] || "#d4a5ff";
+    }
 
     function getArtistBackgroundGradient(artistName) {
       if (artistColorMap[artistName]) {
@@ -149,6 +166,12 @@
           const bgGradient = getArtistBackgroundGradient(artist.name);
           document.documentElement.style.setProperty('--artist-bg', bgGradient);
 
+          // Set accent color for active state
+          const accentHex = extractAccentColorFromArtist(artist.name);
+          const accentRgb = hexToRgb(accentHex);
+          document.documentElement.style.setProperty('--artist-accent', accentHex);
+          document.documentElement.style.setProperty('--artist-accent-rgb', accentRgb);
+
           // Nom et type
           document.getElementById("artist-name").textContent = artist.name || "Unknown Artist";
           const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
@@ -182,10 +205,10 @@
             });
           }
 
-          // Description placeholder
+          // Description: useful info only, no placeholder
           const desc = document.getElementById("artist-description");
-          if (desc) {
-            desc.textContent = (artist.name ? (artist.name + " est un(e) artiste " + (typeText.toLowerCase()) + ", actif(ve) depuis " + (artist.creationDate || "N/A") + ".") : "Artiste.") + " Ce bloc sert de description courte lorsque l'API ne fournit pas d'informations détaillées.";
+          if (desc && artist.name) {
+            desc.textContent = artist.name + " est un(e) artiste " + (typeText.toLowerCase()) + ", actif(ve) depuis " + (artist.creationDate || "N/A") + ".";
           }
 
           // Membres
