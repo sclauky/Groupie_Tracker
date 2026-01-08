@@ -19,7 +19,7 @@ type Artist struct {
 	Relations    string   `json:"relations"`
 }
 
-// récupère tous les artistes depuis l'API groupie
+// Récupère tous les artistes depuis l'API groupie
 func fetchArtists() ([]Artist, error) {
 	resp, err := http.Get("https://groupietrackers.herokuapp.com/api/artists")
 	if err != nil {
@@ -31,18 +31,17 @@ func fetchArtists() ([]Artist, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&artists); err != nil {
 		return nil, err
 	}
-
 	return artists, nil
 }
 
-// filtre les artistes par nom
+// Filtre les artistes par nom
 func filterArtists(artists []Artist, query string) []Artist {
 	if query == "" {
 		return artists
 	}
 
 	q := strings.ToLower(query)
-	var out []Artist
+	out := make([]Artist, 0, len(artists))
 
 	for _, a := range artists {
 		if strings.Contains(strings.ToLower(a.Name), q) {
@@ -55,7 +54,7 @@ func filterArtists(artists []Artist, query string) []Artist {
 func main() {
 	mux := http.NewServeMux()
 
-	// Routes API avec préfixe /api/ - PRIORITAIRE
+	// 1) API - prioritaire
 	mux.HandleFunc("/api/artists", func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query().Get("search")
 
@@ -68,30 +67,30 @@ func main() {
 
 		filtered := filterArtists(artists, query)
 
-		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		if err := json.NewEncoder(w).Encode(filtered); err != nil {
 			log.Println("error encode:", err)
 		}
 	})
 
-	// Fichiers statiques (CSS, HTML, assets)
-	staticFiles := http.FileServer(http.Dir("."))
-	mux.Handle("/styles.css", staticFiles)
-	mux.Handle("/artist.css", staticFiles)
-	mux.Handle("/artist.html", staticFiles)
-	mux.Handle("/assets/", staticFiles)
+	// 2) Statique - sert TOUT depuis le dossier du projet
+	// Important: tes chemins HTML doivent idéalement être en absolu:
+	// /styles.css, /assets/img/interface.png, etc.
+	static := http.FileServer(http.Dir("."))
 
-	// Route racine : sert explicitement index.html
+	// 3) Route racine: force / -> index.html (et /index.html aussi)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		// si on arrive sur / ou /index.html, on sert index.html
 		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
 			http.ServeFile(w, r, "index.html")
 			return
 		}
 
-		staticFiles.ServeHTTP(w, r)
+		// sinon, on laisse le serveur statique gérer (css, assets, artist.html, etc.)
+		static.ServeHTTP(w, r)
 	})
 
 	log.Println("serveur sur http://localhost:8080")
-	log.Println("fichiers statiques servis depuis:", ".")
+	log.Println("statique servi depuis: .")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
