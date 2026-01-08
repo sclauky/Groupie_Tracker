@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>catalogue – groupie tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <script src="/assets/js/i18n.js" defer></script>
+</head>
+<body>
+  <!-- NAVBAR STICKY GLOBALE -->
+  <header class="top-nav">
+    <div class="hero-controls">
+      <!-- LIEN ACCUEIL -->
+      <a href="/index.html" class="nav-home-link">Accueil</a>
+      <!-- LIEN CATALOGUE -->
+      <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
+
+      <div class="control-surface search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="recherche"
+        />
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+      <div class="options">
+        <div class="control-surface option-group">
+          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
+          <span>🌐</span>
+          <select id="lang-select" class="lang-select" title="Langue du site">
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU / CATALOGUE -->
+  <main class="content" id="results-page">
+    <section>
+      <div id="results-title" class="results-title">Catalogue</div>
+      <div id="results" class="results-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("search-input");
+      const results = document.getElementById("results");
+      const resultsTitle = document.getElementById("results-title");
+      const langSelect = document.getElementById("lang-select");
+
+      function t(key, lang) {
+        if (window.I18N && typeof window.I18N.t === "function") {
+          return window.I18N.t(key, lang);
+        }
+        return key;
+      }
+
+      function createArtistCard(artist, lang) {
+        const card = document.createElement("article");
+        card.className = "artist-card";
+
+        if (artist.id != null) {
+          card.dataset.id = artist.id;
+        }
+
+        const cover = document.createElement("div");
+        cover.className = "artist-cover";
+
+        if (artist.image) {
+          cover.style.backgroundImage = "url(" + artist.image + ")";
+        } else {
+          const initial = (artist.name || "?").charAt(0).toUpperCase();
+          cover.textContent = initial;
+        }
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "artist-play";
+        playBtn.innerHTML = "▶";
+        cover.appendChild(playBtn);
+
+        const coverWrap = document.createElement("div");
+        coverWrap.className = "artist-cover-wrapper";
+        coverWrap.appendChild(cover);
+        card.appendChild(coverWrap);
+
+        const info = document.createElement("div");
+        info.className = "artist-info";
+
+        const row = document.createElement("div");
+        row.className = "artist-row";
+
+        const name = document.createElement("div");
+        name.className = "artist-name";
+        name.textContent = artist.name || t("unknownArtist", "fr");
+
+        const pill = document.createElement("span");
+        pill.className = "artist-pill";
+
+        let membersCount = 0;
+        if (Array.isArray(artist.members)) {
+          membersCount = artist.members.length;
+        } else if (typeof artist.members_count === "number") {
+          membersCount = artist.members_count;
+        }
+        pill.textContent = membersCount > 1 ? t("groupLabel", "fr") : t("soloLabel", "fr");
+
+        row.appendChild(name);
+        row.appendChild(pill);
+        info.appendChild(row);
+
+        const meta = document.createElement("div");
+        meta.className = "artist-meta";
+
+        const year = artist.creationDate || artist.creation_date || "";
+        const parts = [];
+        if (year) parts.push(year);
+
+        if (membersCount) {
+          const memberLabel = membersCount > 1
+            ? (window.I18N ? window.I18N.t("membersOther", "fr").replace("{count}", membersCount) : membersCount + " membres")
+            : (window.I18N ? window.I18N.t("membersOne", "fr") : "1 membre");
+          parts.push(memberLabel);
+        }
+
+        meta.textContent = parts.join(" • ");
+        info.appendChild(meta);
+
+        card.appendChild(info);
+
+        card.addEventListener("click", function (e) {
+          if (e.target.closest(".artist-play")) {
+            console.log("Play stub pour", artist.name);
+            return;
+          }
+          if (artist.id == null) return;
+          window.location.href = "/artist.html?id=" + encodeURIComponent(artist.id);
+        });
+
+        return card;
+      }
+
+      function renderResults(artists, lang) {
+        results.innerHTML = "";
+        results.dataset.hasContent = "1";
+
+        if (!artists || artists.length === 0) {
+          results.innerHTML = "<div class='results-empty'>" + t("emptyResults", lang) + "</div>";
+          return;
+        }
+
+        artists.forEach(function (artist) {
+          const card = createArtistCard(artist, lang);
+          results.appendChild(card);
+        });
+      }
+
+      function loadArtists(lang) {
+        const currentLang = lang || (window.I18N ? window.I18N.getLang() : "fr");
+
+        fetch("/api/artists")
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            renderResults(data, currentLang);
+          })
+          .catch(function () {
+            results.innerHTML = "<div class='results-empty'>" + t("apiError", currentLang) + "</div>";
+          });
+      }
+
+      function performSearch(query) {
+        const lang = (window.I18N && window.I18N.getLang()) || "fr";
+
+        if (!query) {
+          loadArtists(lang);
+          return;
+        }
+
+        fetch("/api/artists?search=" + encodeURIComponent(query))
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data.length === 1 && data[0].id != null) {
+              window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
+              return;
+            }
+            renderResults(data, lang);
+          })
+          .catch(function () {
+            results.innerHTML = "<div class='results-empty'>" + t("apiError", lang) + "</div>";
+          });
+      }
+
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          performSearch(searchInput.value.trim());
+        }
+      });
+
+      // ===== NAVBAR SEARCH DROPDOWN =====
+      const searchDropdown = document.getElementById("search-dropdown");
+      let allArtists = [];
+
+      // Charger la liste complète des artistes au démarrage
+      fetch("/api/artists")
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          allArtists = data;
+        })
+        .catch(function (err) { console.error("Erreur chargement artistes:", err); });
+
+      searchInput.addEventListener("input", function (e) {
+        const raw = e.target.value;
+        const query = raw.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        if (query.length === 0) {
+          searchDropdown.classList.remove("active");
+          return;
+        }
+
+        // Filtrer les artistes (limiter à 8 résultats)
+        const filtered = allArtists
+          .filter(function (a) {
+            return (a.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(query);
+          })
+          .slice(0, 8);
+
+        if (filtered.length === 0) {
+          searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun artiste trouvé</div>";
+          searchDropdown.classList.add("active");
+          return;
+        }
+
+        // Créer les items du dropdown
+        searchDropdown.innerHTML = filtered
+          .map(function (artist) {
+            const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
+            const meta = membersCount > 1
+              ? membersCount + " membres"
+              : membersCount === 1 ? "1 membre" : "Solo";
+            
+            return `
+              <div class="search-result-item" onclick="window.location.href = '/artist.html?id=' + ${artist.id}">
+                <img src="${artist.image || ''}" alt="" class="search-result-img" onerror="this.style.backgroundImage='linear-gradient(135deg, #3b1a5a, #2a1248)'">
+                <div class="search-result-info">
+                  <div class="search-result-name">${artist.name}</div>
+                  <div class="search-result-meta">${meta}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        searchDropdown.classList.add("active");
+      });
+
+      // Fermer le dropdown au clic ailleurs
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".search-box")) {
+          searchDropdown.classList.remove("active");
+        }
+      });
+
+      const initialLang = (window.I18N && window.I18N.getLang()) || "fr";
+      if (window.I18N) {
+        window.I18N.applyTranslations(initialLang);
+      }
+      loadArtists(initialLang);
+
+      langSelect.addEventListener("change", function (e) {
+        const newLang = window.I18N ? window.I18N.setLang(e.target.value) : e.target.value;
+        loadArtists(newLang);
+      });
+    });
+  </script>
+</body>
+</html>

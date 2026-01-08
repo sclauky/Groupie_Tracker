@@ -93,6 +93,11 @@ body.detail-open {
   gap: 24px;
 }
 
+/* Scroll offset for catalogue anchor to account for sticky navbar */
+#catalogue {
+  scroll-margin-top: 120px;
+}
+
 /* Lien Accueil dans la navbar */
 .nav-home-link {
   color: rgba(255, 255, 255, 0.85);

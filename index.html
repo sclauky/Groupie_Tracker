@@ -16,7 +16,7 @@
       <!-- LIEN ACCUEIL -->
       <a href="/index.html" class="nav-home-link">Accueil</a>
   <!-- LIEN CATALOGUE -->
-  <a href="/index.html#results" class="nav-home-link">Catalogue</a>
+  <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
 
       <!-- BARRE DE RECHERCHE -->
       <div class="control-surface search-box">
@@ -61,16 +61,12 @@
     </div>
   </section>
 
-  <!-- CONTENU / RÉSULTATS -->
-  <main class="content" id="results-page">
-    <div
-      id="results-title"
-      class="results-title"
-      data-i18n="resultsTitle"
-    >
-      résultats
-    </div>
-    <div id="results" class="results-grid"></div>
+  <!-- CONTENU / RÉSULTATS (masqué sur l'accueil) -->
+  <main class="content" id="results-page" style="display:none">
+    <section>
+      <div id="results-title" class="results-title">Catalogue</div>
+      <div id="results" class="results-grid"></div>
+    </section>
   </main>
 
   <!-- MODALE DE CONNEXION -->
