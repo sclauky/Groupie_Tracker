@@ -24,6 +24,7 @@
           data-i18n-placeholder="searchPlaceholder"
           placeholder="recherche"
         />
+        <div id="search-dropdown" class="search-dropdown"></div>
       </div>
 
       <!-- OPTIONS DROITE -->
@@ -271,6 +272,69 @@
       searchInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           performSearch(searchInput.value.trim());
+        }
+      });
+
+      // ===== NAVBAR SEARCH DROPDOWN =====
+      const searchDropdown = document.getElementById("search-dropdown");
+      let allArtists = [];
+
+      // Charger la liste complète des artistes au démarrage
+      fetch("/api/artists")
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          allArtists = data;
+        })
+        .catch(function (err) { console.error("Erreur chargement artistes:", err); });
+
+      searchInput.addEventListener("input", function (e) {
+        const query = e.target.value.trim().toLowerCase();
+
+        if (query.length === 0) {
+          searchDropdown.classList.remove("active");
+          return;
+        }
+
+        // Filtrer les artistes (limiter à 8 résultats)
+        const filtered = allArtists
+          .filter(function (a) {
+            return a.name.toLowerCase().includes(query);
+          })
+          .slice(0, 8);
+
+        if (filtered.length === 0) {
+          searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun artiste trouvé</div>";
+          searchDropdown.classList.add("active");
+          return;
+        }
+
+        // Créer les items du dropdown
+        searchDropdown.innerHTML = filtered
+          .map(function (artist) {
+            const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
+            const meta = membersCount > 1
+              ? membersCount + " membres"
+              : membersCount === 1 ? "1 membre" : "Solo";
+            
+            return `
+              <div class="search-result-item" onclick="window.location.href = '/artist.html?id=' + ${artist.id}">
+                <img src="${artist.image || ''}" alt="" class="search-result-img" onerror="this.style.backgroundImage='linear-gradient(135deg, #3b1a5a, #2a1248)'">
+                <div class="search-result-info">
+                  <div class="search-result-name">${artist.name}</div>
+                  <div class="search-result-meta">${meta}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        searchDropdown.classList.add("active");
+      });
+
+      // Fermer le dropdown au clic ailleurs
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".search-box")) {
+          searchDropdown.classList.remove("active");
         }
       });
 

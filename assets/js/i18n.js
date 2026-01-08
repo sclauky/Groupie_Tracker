@@ -23,7 +23,10 @@
       tracksTitle: "morceaux",
       nowPlayingPrefix: "en lecture :",
       pageTitleHome: "Groupie Tracker",
-      pageTitleArtist: "artiste – groupie tracker"
+      pageTitleArtist: "artiste – groupie tracker",
+      membersLabel: "Membres",
+      creationDateLabel: "Année de création :",
+      concertsTitle: "Concerts"
     },
     en: {
       searchPlaceholder: "search",
@@ -45,7 +48,10 @@
       tracksTitle: "tracks",
       nowPlayingPrefix: "now playing:",
       pageTitleHome: "Groupie Tracker",
-      pageTitleArtist: "artist – groupie tracker"
+      pageTitleArtist: "artist – groupie tracker",
+      membersLabel: "Members",
+      creationDateLabel: "Creation year:",
+      concertsTitle: "Concerts"
     },
     es: {
       searchPlaceholder: "buscar",
@@ -67,7 +73,10 @@
       tracksTitle: "canciones",
       nowPlayingPrefix: "reproduciendo:",
       pageTitleHome: "Groupie Tracker",
-      pageTitleArtist: "artista – groupie tracker"
+      pageTitleArtist: "artista – groupie tracker",
+      membersLabel: "Miembros",
+      creationDateLabel: "Año de creación:",
+      concertsTitle: "Conciertos"
     }
   };
 

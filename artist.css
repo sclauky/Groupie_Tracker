@@ -1,6 +1,6 @@
 /* Styles pour la page artiste */
 :root {
-    --bg: #0b1020;
+    --bg: #1b0b2e;
     --text: #f4f6fb;
     --muted: #b4bdd4;
     --card: rgba(17, 24, 39, 0.72);
@@ -16,7 +16,7 @@
 
 html {
     min-height: 100%;
-    background: radial-gradient(1200px 800px at 20% 10%, #2b1b3d 0%, #0b1020 55%, #050712 100%);
+    background: radial-gradient(1200px 800px at 30% 15%, #3b1a5a 0%, #2a1248 45%, #1b0b2e 100%);
     background-attachment: fixed;
 }
 
@@ -178,6 +178,63 @@ body {
 }
 
 #track-list li:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.info-section {
+    margin-top: 20px;
+}
+
+.info-section h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: var(--accent);
+}
+
+#members-list {
+    list-style: none;
+    padding: 0;
+}
+
+#members-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+#members-list li:last-child {
+    border-bottom: none;
+}
+
+.concerts-container {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.concert-block {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.concert-block h4 {
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+    text-transform: capitalize;
+}
+
+.concert-block ul {
+    list-style: none;
+    padding: 0;
+}
+
+.concert-block li {
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
     background: var(--bg);
 }
 

@@ -53,7 +53,7 @@ body.detail-open {
    ========================= */
 
 .top-nav {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   right: 0;
@@ -62,16 +62,16 @@ body.detail-open {
   align-items: center;
   padding: 0 1.5rem;
   
-  /* Effet glass violet translucide pour voir l'image hero derrière */
-  background: rgba(42, 18, 72, 0.6);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  /* Effet glass violet translucide pour voir l'image derrière */
+  background: rgba(12, 8, 28, 0.65);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
   
   /* Bordure subtile violette pour la démarcation */
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   
-  /* Toujours au-dessus du hero */
-  z-index: 1000;
+  /* Toujours au-dessus du contenu */
+  z-index: 9999;
   
   /* Transition douce */
   transition: background 0.3s ease, backdrop-filter 0.3s ease;
@@ -108,6 +108,73 @@ body.detail-open {
   display: flex;
   align-items: center;
   padding: 6px 16px;
+  position: relative;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: rgba(12, 8, 28, 0.95);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: none;
+  z-index: 10000;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.search-dropdown.active {
+  display: block;
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.2s ease;
+}
+
+.search-result-item:hover {
+  background: rgba(139, 92, 246, 0.15);
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #3b1a5a, #2a1248);
+}
+
+.search-result-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-result-name {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-meta {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .search-icon {
@@ -211,8 +278,8 @@ STRUCTURE DU HERO (OVERLAP AVEC NAVBAR) :
   /* Rogner proprement sans déformation ni marges sur les côtés */
   object-fit: cover;
   
-  /* IMPORTANT: Garder le haut visible, rogner le bas si nécessaire */
-  object-position: top center;
+  /* Cropper le haut de l'image pour centrer le titre visuellement */
+  object-position: center 68%;
   
   /* Éliminer l'espace inline */
   display: block;
@@ -253,6 +320,19 @@ STRUCTURE DU HERO (OVERLAP AVEC NAVBAR) :
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
+/* Masque bas du hero pour couper le bas de l'image sans la déplacer */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px; /* ajustement fin du crop bas */
+  background: var(--bg);
+  pointer-events: none;
+  z-index: 0; /* sous le contenu, au-dessus de l'image */
+}
+
 /* =========================
    CONTENU PRINCIPAL
    ========================= */
@@ -291,23 +371,24 @@ Le point clé pour éviter ton problème :
 
 /* CARTE ARTISTE – style "card" Spotify */
 .artist-card {
-  background: var(--card);
-  border-radius: 28px;
-  border: 1px solid var(--border);
-  padding: 14px 14px 16px;
+  background: rgba(42, 26, 72, 0.4);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
 }
 
 .artist-card:hover {
-  transform: translateY(-8px) scale(1.03);
-  box-shadow: 0 26px 70px rgba(15, 23, 42, 0.22);
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-12px);
+  box-shadow: 0 24px 48px rgba(139, 92, 246, 0.25);
+  border-color: rgba(139, 92, 246, 0.4);
+  background: rgba(59, 26, 90, 0.5);
 }
 
 .artist-cover-wrapper {

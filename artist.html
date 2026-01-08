@@ -4,14 +4,43 @@
   <meta charset="UTF-8">
   <title data-i18n="pageTitleArtist">artiste – groupie tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="artist.css">
   <script src="/assets/js/i18n.js" defer></script>
 </head>
 <body>
+  <!-- NAVBAR STICKY GLOBALE -->
+  <header class="top-nav">
+    <div class="hero-controls">
+      <div class="control-surface search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="recherche"
+        />
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+      <div class="options">
+        <div class="control-surface option-group">
+          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
+          <span>🌐</span>
+          <select id="lang-select" class="lang-select" title="Langue du site">
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
   <div class="artist-page">
 
     <header class="artist-header">
-      <button class="back-btn" data-i18n="backToResults" onclick="window.location.href='index.html'">
+      <button class="back-btn" data-i18n="backToResults" onclick="window.location.href='/index.html'">
         ← retour aux résultats
       </button>
       <h1 id="artist-name">nom de l'artiste</h1>
@@ -26,31 +55,22 @@
         </div>
 
         <div class="player-infos">
-          <h2 id="album-title">album / meilleure chanson</h2>
+          <h2 id="album-title">Premier album</h2>
           <p id="now-playing">
-            <span data-i18n="nowPlayingPrefix">en lecture :</span>
-            <span id="track-title"></span>
+            <span data-i18n="creationDateLabel">Année de création :</span>
+            <span id="creation-date"></span>
           </p>
-
-          <div class="timeline">
-            <span id="current-time">0:00</span>
-            <div class="bar">
-              <div class="progress"></div>
-            </div>
-            <span id="total-time">3:51</span>
-          </div>
-
-          <div class="controls">
-            <button id="prev-btn">⏮</button>
-            <button id="play-btn">▶</button>
-            <button id="next-btn">⏭</button>
+          
+          <div class="info-section">
+            <h3 data-i18n="membersLabel">Membres</h3>
+            <ul id="members-list"></ul>
           </div>
         </div>
       </section>
 
       <section class="tracks-card">
-        <h3 data-i18n="tracksTitle">morceaux</h3>
-        <ul id="track-list"></ul>
+        <h3 data-i18n="concertsTitle">Concerts</h3>
+        <div id="concerts-list" class="concerts-container"></div>
       </section>
     </main>
   </div>
@@ -61,7 +81,7 @@
       const artistId = params.get("id");
 
       if (!artistId) {
-        window.location.href = "index.html";
+        window.location.href = "/";
         return;
       }
 
@@ -77,17 +97,89 @@
         .then(function (artists) {
           const artist = artists.find(function (a) { return a.id == artistId; });
           if (!artist) {
-            window.location.href = "index.html";
+            alert("Artiste introuvable");
+            window.location.href = "/";
             return;
           }
 
-          document.getElementById("artist-name").textContent = artist.name;
-          document.getElementById("artist-type").textContent = artist.creationDate || "";
-          document.getElementById("artist-image").src = artist.image;
-          document.getElementById("artist-image").alt = artist.name;
-          document.getElementById("album-title").textContent = artist.firstAlbum || "album";
+          // Nom et type
+          document.getElementById("artist-name").textContent = artist.name || "Unknown Artist";
+          const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
+          const typeText = membersCount > 1 ? "Groupe" : "Solo";
+          document.getElementById("artist-type").textContent = typeText + " • " + membersCount + " membre(s)";
+
+          // Image
+          document.getElementById("artist-image").src = artist.image || "";
+          document.getElementById("artist-image").alt = artist.name || "";
+
+          // Premier album
+          document.getElementById("album-title").textContent = artist.firstAlbum || "Premier album inconnu";
+          
+          // Année de création
+          document.getElementById("creation-date").textContent = artist.creationDate || "N/A";
+
+          // Membres
+          const membersList = document.getElementById("members-list");
+          membersList.innerHTML = "";
+          if (Array.isArray(artist.members) && artist.members.length > 0) {
+            artist.members.forEach(function(member) {
+              const li = document.createElement("li");
+              li.textContent = member;
+              membersList.appendChild(li);
+            });
+          } else {
+            membersList.innerHTML = "<li>Aucune information sur les membres</li>";
+          }
+
+          // Concerts (locations + dates depuis relations)
+          const concertsList = document.getElementById("concerts-list");
+          concertsList.innerHTML = "<p>Chargement des concerts...</p>";
+          
+          // Fetch relations pour avoir locations + dates
+          if (artist.relations) {
+            fetch(artist.relations)
+              .then(function(res) { return res.json(); })
+              .then(function(relationsData) {
+                concertsList.innerHTML = "";
+                const datesLocations = relationsData.datesLocations || {};
+                
+                if (Object.keys(datesLocations).length === 0) {
+                  concertsList.innerHTML = "<p>Aucun concert programmé</p>";
+                  return;
+                }
+                
+                Object.keys(datesLocations).forEach(function(location) {
+                  const dates = datesLocations[location];
+                  const concertBlock = document.createElement("div");
+                  concertBlock.className = "concert-block";
+                  
+                  const locationTitle = document.createElement("h4");
+                  locationTitle.textContent = location.replace(/-/g, ", ").replace(/_/g, " ");
+                  concertBlock.appendChild(locationTitle);
+                  
+                  const datesList = document.createElement("ul");
+                  dates.forEach(function(date) {
+                    const dateLi = document.createElement("li");
+                    dateLi.textContent = date;
+                    datesList.appendChild(dateLi);
+                  });
+                  concertBlock.appendChild(datesList);
+                  concertsList.appendChild(concertBlock);
+                });
+              })
+              .catch(function(err) {
+                console.error("Erreur chargement relations:", err);
+                concertsList.innerHTML = "<p>Erreur lors du chargement des concerts</p>";
+              });
+          } else {
+            concertsList.innerHTML = "<p>Aucune information sur les concerts</p>";
+          }
         })
-        .catch(function (err) { console.error("Erreur API:", err); });
+        .catch(function (err) { 
+          console.error("Erreur API:", err);
+          alert("Erreur lors du chargement de l'artiste");
+          window.location.href = "/";
+        });
     });
   </script>
 </body>

@@ -83,6 +83,12 @@ func main() {
 			return
 		}
 
+		// Route artist : servir artist.html
+		if r.URL.Path == "/artist" || r.URL.Path == "/artist.html" {
+			http.ServeFile(w, r, "artist.html")
+			return
+		}
+
 		// Éviter de servir les fichiers Go et git
 		if strings.HasSuffix(r.URL.Path, ".go") || strings.Contains(r.URL.Path, ".git") {
 			http.NotFound(w, r)
