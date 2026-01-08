@@ -1,41 +1,11 @@
 # Glassmorphism layout for artist page
 
-/* Wrapper pour le bouton retour avec espacement */
-.artist-page-header {
-    position: relative;
-    width: 100%;
-    height: 50px;
-    margin-bottom: 16px;
-}
-
-/* Bouton retour en haut à droite */
+/* Bouton retour en haut à droite - positionnement uniquement */
 .btn-retour {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 100;
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.25);
-    color: #ffffff !important;
-    text-decoration: none !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-    transition: all 0.25s ease;
-}
-
-.btn-retour:hover,
-.btn-retour:visited,
-.btn-retour:focus,
-.btn-retour:active {
-    background: rgba(255, 255, 255, 0.30);
-    color: #ffffff !important;
-    text-decoration: none !important;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
-    outline: none;
+    position: fixed;
+    top: 24px;
+    right: 28px;
+    z-index: 1000;
 }
 
 /* Gros bloc principal avec position relative pour les flèches */

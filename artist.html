@@ -12,6 +12,11 @@
   <!-- NAVBAR STICKY GLOBALE -->
   <header class="top-nav">
     <div class="hero-controls">
+      <!-- LIEN ACCUEIL -->
+      <a href="/index.html" class="nav-home-link">Accueil</a>
+  <!-- LIEN CATALOGUE -->
+  <a href="/index.html#results" class="nav-home-link">Catalogue</a>
+
       <div class="control-surface search-box">
         <span class="search-icon">🔍</span>
         <input
@@ -38,10 +43,8 @@
   </header>
 
   <div class="artist-page">
-    <!-- Wrapper pour le bouton retour -->
-    <div class="artist-page-header">
-      <a href="/index.html" class="btn btn-retour">Retour</a>
-    </div>
+    <!-- Bouton retour en haut à droite -->
+    <button id="backBtn" class="btn secondary btn-retour" onclick="window.history.back()">Retour</button>
 
     <!-- Gros bloc principal avec flèches en overlay -->
     <div class="artist-main-card">
@@ -223,6 +226,9 @@
 
     // Keyboard navigation - instantanée
     document.addEventListener("keydown", function(e) {
+      // Ignorer si on est dans l'input de recherche
+      if (e.target.id === "search-input") return;
+      
       if (e.key === "ArrowLeft" && currentArtistIndex > 0) {
         const prevArtist = allArtists[currentArtistIndex - 1];
         window.location.href = "/artist.html?id=" + prevArtist.id;
@@ -247,6 +253,93 @@
       }
 
       const API_URL = "/api/artists";
+
+      // ===== SEARCH FUNCTIONALITY =====
+      const searchInput = document.getElementById("search-input");
+      const searchDropdown = document.getElementById("search-dropdown");
+
+      // Fonction pour normaliser les chaînes (insensible casse + accents)
+      function normalizeString(str) {
+        return str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+
+      // Recherche et dropdown
+      if (searchInput && searchDropdown) {
+        searchInput.addEventListener("input", function (e) {
+          const query = normalizeString(e.target.value);
+
+          if (query.length === 0) {
+            searchDropdown.classList.remove("active");
+            return;
+          }
+
+          // Filtrer les artistes (limiter à 8 résultats)
+          const filtered = allArtists
+            .filter(function (a) {
+              return normalizeString(a.name).includes(query);
+            })
+            .slice(0, 8);
+
+          if (filtered.length === 0) {
+            searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun artiste trouvé</div>";
+            searchDropdown.classList.add("active");
+            return;
+          }
+
+          // Créer les items du dropdown
+          searchDropdown.innerHTML = filtered
+            .map(function (artist) {
+              const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
+              const meta = membersCount > 1
+                ? membersCount + " membres"
+                : membersCount === 1 ? "1 membre" : "Solo";
+              
+              return `
+                <div class="search-result-item" onclick="window.location.href = '/artist.html?id=' + ${artist.id}">
+                  <img src="${artist.image || ''}" alt="" class="search-result-img" onerror="this.style.backgroundImage='linear-gradient(135deg, #3b1a5a, #2a1248)'">
+                  <div class="search-result-info">
+                    <div class="search-result-name">${artist.name}</div>
+                    <div class="search-result-meta">${meta}</div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          searchDropdown.classList.add("active");
+        });
+
+        // Enter pour rediriger vers le premier résultat ou match exact
+        searchInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            const query = normalizeString(e.target.value);
+            if (!query) return;
+
+            // Chercher un match exact d'abord
+            let match = allArtists.find(function (a) {
+              return normalizeString(a.name) === query;
+            });
+
+            // Sinon chercher le premier qui contient la requête
+            if (!match) {
+              match = allArtists.find(function (a) {
+                return normalizeString(a.name).includes(query);
+              });
+            }
+
+            if (match) {
+              window.location.href = "/artist.html?id=" + match.id;
+            }
+          }
+        });
+
+        // Fermer le dropdown au clic ailleurs
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest(".search-box")) {
+            searchDropdown.classList.remove("active");
+          }
+        });
+      }
 
       fetch(API_URL)
         .then(function (res) { return res.json(); })

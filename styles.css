@@ -93,6 +93,26 @@ body.detail-open {
   gap: 24px;
 }
 
+/* Lien Accueil dans la navbar */
+.nav-home-link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-home-link:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 1);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
 /* pill surfaces */
 .control-surface {
   background: var(--card);
