@@ -38,20 +38,16 @@
   </header>
 
   <div class="artist-page">
-    <div class="artist-glass">
-      <aside class="artist-sidebar">
-        <div class="sidebar-header">
-          <img id="artist-avatar" class="avatar" src="" alt="avatar" />
-          <h3 id="artist-shortname">Artiste</h3>
-        </div>
-        <nav class="sidebar-nav">
-          <a href="#overview" class="nav-link active">Overview</a>
-          <a href="#members" class="nav-link">Members</a>
-          <a href="#concerts" class="nav-link">Concerts</a>
-          <a href="#relations" class="nav-link">Relations</a>
-          <a href="/index.html" class="nav-link">Back</a>
-        </nav>
-      </aside>
+    <!-- Wrapper pour le bouton retour -->
+    <div class="artist-page-header">
+      <a href="/index.html" class="btn btn-retour">Retour</a>
+    </div>
+
+    <!-- Gros bloc principal avec flèches en overlay -->
+    <div class="artist-main-card">
+      <!-- Flèches de navigation -->
+      <button id="prevArtistArrow" class="nav-arrow nav-left" aria-label="Artiste précédent" title="Artiste précédent">←</button>
+      <button id="nextArtistArrow" class="nav-arrow nav-right" aria-label="Artiste suivant" title="Artiste suivant">→</button>
 
       <div class="artist-content">
         <section id="overview" class="hero-card">
@@ -72,27 +68,83 @@
           </div>
         </section>
 
-        <section id="sections" class="sections-grid">
-          <article id="concerts" class="section-card">
+        <div class="artist-panels">
+          <article id="concerts" class="panel section-card">
             <h3 data-i18n="concertsTitle">Concerts</h3>
             <div id="concerts-list" class="concerts-container"></div>
           </article>
 
-          <article id="relations" class="section-card">
+          <article id="relations" class="panel section-card">
             <h3>Relations</h3>
             <div id="relations-list" class="relations-container"></div>
           </article>
 
-          <article id="members" class="section-card">
+          <article id="members" class="panel panel--full section-card">
             <h3 data-i18n="membersLabel">Membres</h3>
             <ul id="members-list" class="chips-list"></ul>
           </article>
-        </section>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // Artist descriptions
+    const artistDescriptions = {
+      "Queen": "Groupe de rock britannique mythique, connu pour son éclectisme musical, ses performances grandioses et son influence majeure sur l'histoire du rock.",
+      "SOJA": "Groupe de reggae engagé mêlant messages sociaux, spiritualité et sonorités roots modernes.",
+      "Pink Floyd": "Groupe emblématique du rock progressif, célèbre pour ses albums conceptuels, ses expérimentations sonores et son univers psychédélique.",
+      "Scorpions": "Groupe de hard rock allemand reconnu pour ses ballades puissantes et ses hymnes rock intemporels.",
+      "XXXTENTACION": "Artiste aux influences multiples mêlant rap, emo et rock, connu pour ses textes introspectifs et émotionnels.",
+      "Mac Miller": "Rappeur et producteur américain apprécié pour son évolution musicale, sa sincérité et son univers introspectif.",
+      "Joyner Lucas": "Rappeur technique et narratif, reconnu pour ses flows complexes et ses textes percutants.",
+      "Kendrick Lamar": "Artiste majeur du hip-hop moderne, connu pour ses albums profonds, engagés et artistiquement ambitieux.",
+      "AC/DC": "Groupe de hard rock légendaire au son énergique et reconnaissable, symbole du rock pur et efficace.",
+      "Pearl Jam": "Groupe phare du grunge, apprécié pour son authenticité, ses textes engagés et ses performances live intenses.",
+      "Katy Perry": "Artiste pop internationale connue pour ses hits colorés, accrocheurs et son univers visuel affirmé.",
+      "Rihanna": "Chanteuse aux multiples influences, alliant pop, R&B et audace artistique.",
+      "Genesis": "Groupe de rock progressif puis pop rock, célèbre pour ses compositions évolutives et son impact musical durable.",
+      "Phil Collins": "Artiste solo et musicien emblématique, reconnu pour ses ballades émotionnelles et son sens de la mélodie.",
+      "Led Zeppelin": "Groupe fondateur du hard rock, mêlant blues, rock et mysticisme avec une puissance sonore unique.",
+      "The Jimi Hendrix Experience": "Groupe révolutionnaire ayant redéfini la guitare électrique et l'expérimentation sonore.",
+      "Bee Gees": "Groupe iconique connu pour ses harmonies vocales et son rôle majeur dans l'ère disco.",
+      "Deep Purple": "Groupe pionnier du hard rock et du metal, célèbre pour ses riffs et ses performances instrumentales.",
+      "Aerosmith": "Groupe de rock américain emblématique mêlant énergie brute et ballades puissantes.",
+      "Dire Straits": "Groupe de rock élégant, reconnu pour son style épuré et la guitare distinctive de Mark Knopfler.",
+      "Mamonas Assassinas": "Groupe brésilien mêlant rock et humour, devenu culte pour son énergie et son originalité.",
+      "Thirty Seconds to Mars": "Groupe alternatif mêlant rock et atmosphères cinématographiques.",
+      "Imagine Dragons": "Groupe pop-rock moderne connu pour ses refrains puissants et son univers épique.",
+      "Juice WRLD": "Artiste mêlant rap et emo, reconnu pour ses thèmes émotionnels et introspectifs.",
+      "Logic": "Rappeur à l'écriture réfléchie, abordant des thèmes personnels et sociétaux.",
+      "Alec Benjamin": "Artiste pop mélancolique, connu pour ses chansons narratives et intimistes.",
+      "Bobby McFerrin": "Musicien innovant, célèbre pour son approche vocale unique et minimaliste.",
+      "R3HAB": "DJ et producteur électro aux sonorités énergiques et internationales.",
+      "Post Malone": "Artiste polyvalent mêlant rap, pop et rock avec une identité musicale singulière.",
+      "Travis Scott": "Artiste connu pour son univers sonore immersif et ses productions modernes.",
+      "J. Cole": "Rappeur introspectif, apprécié pour ses textes sincères et son approche authentique du hip-hop.",
+      "Nickelback": "Groupe de rock alternatif populaire, connu pour ses morceaux accrocheurs et émotionnels.",
+      "Mobb Deep": "Duo emblématique du rap new-yorkais, reconnu pour son style sombre et réaliste.",
+      "Guns N' Roses": "Groupe légendaire de hard rock, célèbre pour son énergie brute et ses hymnes cultes.",
+      "NWA": "Groupe fondateur du gangsta rap, influent pour son impact culturel et musical.",
+      "U2": "Groupe de rock irlandais mondialement connu pour ses messages engagés et son son atmosphérique.",
+      "Arctic Monkeys": "Groupe britannique ayant évolué du rock indé à des sonorités plus sophistiquées.",
+      "Fall Out Boy": "Groupe pop-punk emblématique des années 2000, énergique et mélodique.",
+      "Gorillaz": "Projet musical virtuel mêlant genres et arts visuels dans un univers unique.",
+      "Eagles": "Groupe de rock californien connu pour ses harmonies et son esprit west-coast.",
+      "Linkin Park": "Groupe fusionnant rock, metal et électronique, marquant toute une génération.",
+      "Red Hot Chili Peppers": "Groupe funk-rock emblématique, connu pour son groove et son énergie scénique.",
+      "Eminem": "Rappeur légendaire reconnu pour sa technique, ses textes crus et son influence mondiale.",
+      "Green Day": "Groupe punk rock iconique, engagé et énergique.",
+      "Metallica": "Groupe majeur du metal, reconnu pour sa puissance et sa longévité.",
+      "Coldplay": "Groupe pop-rock atmosphérique, connu pour ses mélodies émotionnelles.",
+      "Maroon 5": "Groupe pop-rock grand public aux nombreux hits internationaux.",
+      "Twenty One Pilots": "Duo alternatif mêlant rap, rock et électro avec un univers introspectif.",
+      "The Rolling Stones": "Groupe mythique du rock'n'roll, symbole de liberté et de longévité musicale.",
+      "Muse": "Groupe rock aux sonorités puissantes et futuristes, mêlant science-fiction et émotions.",
+      "Foo Fighters": "Groupe de rock moderne, énergique et sincère, porté par des performances intenses.",
+      "The Chainsmokers": "Duo électro-pop connu pour ses titres accrocheurs et atmosphériques."
+    };
+
     // Map artist names to pastel gradient backgrounds
     const artistColorMap = {
       "Rihanna": "linear-gradient(135deg, #ffc0d9 0%, #e8d4ff 50%, #ffd7b5 100%)",
@@ -136,6 +188,50 @@
       return "linear-gradient(135deg, hsl(" + hue + ", " + saturation + "%, " + lightness + "%) 0%, hsl(" + ((hue + 30) % 360) + ", " + saturation + "%, " + (lightness - 5) + "%) 50%, hsl(" + ((hue + 60) % 360) + ", " + saturation + "%, " + (lightness + 5) + "%) 100%)";
     }
 
+    // Artist navigation logic
+    let allArtists = [];
+    let currentArtistIndex = -1;
+
+    function setupArtistNavigation(artists, currentId) {
+      allArtists = artists;
+      currentArtistIndex = artists.findIndex(function(a) { return a.id == currentId; });
+      
+      const prevBtn = document.getElementById("prevArtistArrow");
+      const nextBtn = document.getElementById("nextArtistArrow");
+      
+      if (prevBtn && nextBtn) {
+        // Disable buttons at boundaries
+        prevBtn.disabled = currentArtistIndex <= 0;
+        nextBtn.disabled = currentArtistIndex >= artists.length - 1;
+        
+        // Click handlers - navigation instantanée
+        prevBtn.onclick = function() {
+          if (currentArtistIndex > 0) {
+            const prevArtist = artists[currentArtistIndex - 1];
+            window.location.href = "/artist.html?id=" + prevArtist.id;
+          }
+        };
+        
+        nextBtn.onclick = function() {
+          if (currentArtistIndex < artists.length - 1) {
+            const nextArtist = artists[currentArtistIndex + 1];
+            window.location.href = "/artist.html?id=" + nextArtist.id;
+          }
+        };
+      }
+    }
+
+    // Keyboard navigation - instantanée
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowLeft" && currentArtistIndex > 0) {
+        const prevArtist = allArtists[currentArtistIndex - 1];
+        window.location.href = "/artist.html?id=" + prevArtist.id;
+      } else if (e.key === "ArrowRight" && currentArtistIndex < allArtists.length - 1) {
+        const nextArtist = allArtists[currentArtistIndex + 1];
+        window.location.href = "/artist.html?id=" + nextArtist.id;
+      }
+    });
+
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
       const artistId = params.get("id");
@@ -161,6 +257,9 @@
             window.location.href = "/";
             return;
           }
+
+          // Setup navigation arrows
+          setupArtistNavigation(artists, artistId);
 
           // Set dynamic background color based on artist
           const bgGradient = getArtistBackgroundGradient(artist.name);
@@ -205,10 +304,15 @@
             });
           }
 
-          // Description: useful info only, no placeholder
+          // Description: from static mapping
           const desc = document.getElementById("artist-description");
           if (desc && artist.name) {
-            desc.textContent = artist.name + " est un(e) artiste " + (typeText.toLowerCase()) + ", actif(ve) depuis " + (artist.creationDate || "N/A") + ".";
+            const staticDesc = artistDescriptions[artist.name];
+            if (staticDesc) {
+              desc.textContent = staticDesc;
+            } else {
+              desc.textContent = artist.name + " est un(e) artiste " + (typeText.toLowerCase()) + ", actif(ve) depuis " + (artist.creationDate || "N/A") + ".";
+            }
           }
 
           // Membres
