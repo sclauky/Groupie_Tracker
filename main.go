@@ -74,20 +74,22 @@ func main() {
 		}
 	})
 
-	// Fichiers statiques : servir tout depuis le répertoire courant
+	// Fichiers statiques (CSS, HTML, assets)
 	staticFiles := http.FileServer(http.Dir("."))
+	mux.Handle("/styles.css", staticFiles)
+	mux.Handle("/artist.css", staticFiles)
+	mux.Handle("/artist.html", staticFiles)
+	mux.Handle("/assets/", staticFiles)
 
-	// Route racine + toutes les autres routes (fourre-tout)
-	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Si c'est la racine, servir index.html
-		if r.URL.Path == "/" {
+	// Route racine : sert explicitement index.html
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
 			http.ServeFile(w, r, "index.html")
 			return
 		}
 
-		// Sinon, servir les fichiers statiques (CSS, images, etc.)
 		staticFiles.ServeHTTP(w, r)
-	}))
+	})
 
 	log.Println("serveur sur http://localhost:8080")
 	log.Println("fichiers statiques servis depuis:", ".")
