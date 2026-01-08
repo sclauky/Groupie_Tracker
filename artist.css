@@ -1,11 +1,11 @@
 /* Styles pour la page artiste */
 :root {
-    --bg: #f7f7f7;
-    --text: #111111;
-    --muted: #777777;
-    --card: rgba(255, 255, 255, 0.95);
-    --border: #e3e3e3;
-    --accent: #111111;
+    --bg: #0b1020;
+    --text: #f4f6fb;
+    --muted: #b4bdd4;
+    --card: rgba(17, 24, 39, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --accent: #8b5cf6;
 }
 
 * {
@@ -14,9 +14,16 @@
     padding: 0;
 }
 
+html {
+    min-height: 100%;
+    background: radial-gradient(1200px 800px at 20% 10%, #2b1b3d 0%, #0b1020 55%, #050712 100%);
+    background-attachment: fixed;
+}
+
 body {
     font-family: Arial, sans-serif;
-    background: var(--bg);
+    min-height: 100vh;
+    background: transparent;
     color: var(--text);
     line-height: 1.6;
 }
@@ -25,6 +32,7 @@ body {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
+    background: transparent;
 }
 
 .artist-header {
