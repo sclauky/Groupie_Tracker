@@ -1,81 +1,85 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Groupie Tracker</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groupie Tracker</title>
 
-    <link rel="stylesheet" href="styles.css">
+  <!-- Important pour Go/8080 : chemins absolus -->
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
 
-<!-- BARRE FIXE (toujours visible) -->
-<header class="top-nav">
+  <!-- NAVBAR FIXE (vitre iOS sans flou) -->
+  <header class="top-nav">
     <div class="hero-controls">
-        <!-- BARRE DE RECHERCHE -->
-        <div class="control-surface search-box">
-            <span class="search-icon">🔍</span>
-            <input
-                id="search-input"
-                class="search-input"
-                type="text"
-                placeholder="recherche"
-            >
-        </div>
 
-        <!-- OPTIONS DROITE -->
-        <div class="options">
-            <div class="control-surface option-group">
-                <button id="account-btn" class="avatar-btn" title="Compte">
-                    GT
-                </button>
-                <span>🌐</span>
-                <select id="lang-select" class="lang-select" title="Langue du site">
-                    <option value="fr">FR</option>
-                    <option value="en">EN</option>
-                    <option value="es">ES</option>
-                </select>
-            </div>
+      <!-- BARRE DE RECHERCHE -->
+      <div class="control-surface search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          placeholder="recherche"
+        />
+      </div>
+
+      <!-- OPTIONS DROITE -->
+      <div class="options">
+        <div class="control-surface option-group">
+          <button id="account-btn" class="avatar-btn" title="Compte">GT</button>
+          <span>🌐</span>
+          <select id="lang-select" class="lang-select" title="Langue du site">
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+          </select>
         </div>
+      </div>
+
     </div>
-</header>
+  </header>
 
-<!-- HERO AVEC TON IMAGE CANVA -->
-<section class="hero">
-  <img src="assets/img/interface.png" alt="Groupie Tracker interface" class="hero-img">
-</section>
+  <!-- HERO (image sous navbar, pleine hauteur écran) -->
+  <section class="hero">
+    <img
+      src="/assets/img/interface.png"
+      alt="Groupie Tracker interface"
+      class="hero-img"
+      draggable="false"
+    />
+  </section>
 
-<!-- CONTENU / RÉSULTATS -->
-<main class="content">
+  <!-- CONTENU / RÉSULTATS -->
+  <main class="content" id="results-page">
     <div id="results-title" class="results-title">résultats</div>
     <div id="results" class="results-grid"></div>
-</main>
+  </main>
 
-<!-- MODALE DE CONNEXION -->
-<div id="login-backdrop" class="modal-backdrop hidden">
+  <!-- MODALE DE CONNEXION -->
+  <div id="login-backdrop" class="modal-backdrop hidden">
     <div class="modal">
-        <div class="modal-header">
-            <div id="login-title" class="modal-title">connexion</div>
-            <button id="login-close" class="modal-close">✕</button>
+      <div class="modal-header">
+        <div id="login-title" class="modal-title">connexion</div>
+        <button id="login-close" class="modal-close" type="button">✕</button>
+      </div>
+      <form id="login-form">
+        <label id="login-email-label" class="modal-label" for="login-email">adresse mail</label>
+        <input id="login-email" class="modal-input" type="email" required />
+
+        <label id="login-password-label" class="modal-label" for="login-password">mot de passe</label>
+        <input id="login-password" class="modal-input" type="password" required />
+
+        <button id="login-submit" class="modal-submit" type="submit">se connecter</button>
+        <div id="login-hint" class="modal-hint">
+          cette partie a besoin d’un backend pour fonctionner vraiment.
         </div>
-        <form id="login-form">
-            <label id="login-email-label" class="modal-label" for="login-email">adresse mail</label>
-            <input id="login-email" class="modal-input" type="email" required>
-
-            <label id="login-password-label" class="modal-label" for="login-password">mot de passe</label>
-            <input id="login-password" class="modal-input" type="password" required>
-
-            <button id="login-submit" class="modal-submit" type="submit">
-                se connecter
-            </button>
-            <div id="login-hint" class="modal-hint">
-                cette partie a besoin d’un backend pour fonctionner vraiment.
-            </div>
-        </form>
+      </form>
     </div>
-</div>
+  </div>
 
-<script>
+  <script>
     const searchInput = document.getElementById("search-input");
     const results = document.getElementById("results");
     const resultsTitle = document.getElementById("results-title");
@@ -91,194 +95,193 @@
     const loginHint = document.getElementById("login-hint");
 
     const translations = {
-        fr: {
-            placeholder: "recherche",
-            results: "résultats",
-            loginTitle: "connexion",
-            loginEmail: "adresse mail",
-            loginPassword: "mot de passe",
-            loginSubmit: "se connecter",
-            loginHint: "cette partie a besoin d’un backend pour fonctionner vraiment.",
-            empty: "aucun résultat pour le moment. tape un nom d’artiste."
-        },
-        en: {
-            placeholder: "search",
-            results: "results",
-            loginTitle: "sign in",
-            loginEmail: "email address",
-            loginPassword: "password",
-            loginSubmit: "sign in",
-            loginHint: "this feature needs a backend to really work.",
-            empty: "no results yet. type an artist name."
-        },
-        es: {
-            placeholder: "buscar",
-            results: "resultados",
-            loginTitle: "conexión",
-            loginEmail: "correo electrónico",
-            loginPassword: "contraseña",
-            loginSubmit: "iniciar sesión",
-            loginHint: "esta parte necesita un backend para funcionar de verdad.",
-            empty: "sin resultados todavía. escribe un nombre de artista."
-        }
+      fr: {
+        placeholder: "recherche",
+        results: "résultats",
+        loginTitle: "connexion",
+        loginEmail: "adresse mail",
+        loginPassword: "mot de passe",
+        loginSubmit: "se connecter",
+        loginHint: "cette partie a besoin d’un backend pour fonctionner vraiment.",
+        empty: "aucun résultat pour le moment. tape un nom d’artiste."
+      },
+      en: {
+        placeholder: "search",
+        results: "results",
+        loginTitle: "sign in",
+        loginEmail: "email address",
+        loginPassword: "password",
+        loginSubmit: "sign in",
+        loginHint: "this feature needs a backend to really work.",
+        empty: "no results yet. type an artist name."
+      },
+      es: {
+        placeholder: "buscar",
+        results: "resultados",
+        loginTitle: "conexión",
+        loginEmail: "correo electrónico",
+        loginPassword: "contraseña",
+        loginSubmit: "iniciar sesión",
+        loginHint: "esta parte necesita un backend para funcionar de verdad.",
+        empty: "sin resultados todavía. escribe un nombre de artista."
+      }
     };
 
     function applyLanguage(lang) {
-        const t = translations[lang] || translations.fr;
-        searchInput.placeholder = t.placeholder;
-        resultsTitle.textContent = t.results;
-        loginTitle.textContent = t.loginTitle;
-        loginEmailLabel.textContent = t.loginEmail;
-        loginPasswordLabel.textContent = t.loginPassword;
-        loginSubmit.textContent = t.loginSubmit;
-        loginHint.textContent = t.loginHint;
+      const t = translations[lang] || translations.fr;
+      searchInput.placeholder = t.placeholder;
+      resultsTitle.textContent = t.results;
+      loginTitle.textContent = t.loginTitle;
+      loginEmailLabel.textContent = t.loginEmail;
+      loginPasswordLabel.textContent = t.loginPassword;
+      loginSubmit.textContent = t.loginSubmit;
+      loginHint.textContent = t.loginHint;
 
-        if (!results.dataset.hasContent) {
-            results.innerHTML = "<div class='results-empty'>" + t.empty + "</div>";
-        }
+      if (!results.dataset.hasContent) {
+        results.innerHTML = "<div class='results-empty'>" + t.empty + "</div>";
+      }
     }
 
     function createArtistCard(artist, lang) {
-        const card = document.createElement("article");
-        card.className = "artist-card";
+      const card = document.createElement("article");
+      card.className = "artist-card";
 
-        if (artist.id != null) {
-            card.dataset.id = artist.id;
+      if (artist.id != null) {
+        card.dataset.id = artist.id;
+      }
+
+      // COVER
+      const cover = document.createElement("div");
+      cover.className = "artist-cover";
+
+      if (artist.image) {
+        cover.style.backgroundImage = "url(" + artist.image + ")";
+      } else {
+        const initial = (artist.name || "?").charAt(0).toUpperCase();
+        cover.textContent = initial;
+      }
+
+      // Bouton play (style CSS = .artist-play)
+      const playBtn = document.createElement("button");
+      playBtn.type = "button";
+      playBtn.className = "artist-play";
+      playBtn.innerHTML = "▶";
+      cover.appendChild(playBtn);
+
+      const coverWrap = document.createElement("div");
+      coverWrap.className = "artist-cover-wrapper";
+      coverWrap.appendChild(cover);
+      card.appendChild(coverWrap);
+
+      // INFOS TEXTE
+      const info = document.createElement("div");
+      info.className = "artist-info";
+
+      const row = document.createElement("div");
+      row.className = "artist-row";
+
+      const name = document.createElement("div");
+      name.className = "artist-name";
+      name.textContent = artist.name || "Unknown artist";
+
+      const pill = document.createElement("span");
+      pill.className = "artist-pill";
+
+      let membersCount = 0;
+      if (Array.isArray(artist.members)) {
+        membersCount = artist.members.length;
+      } else if (typeof artist.members_count === "number") {
+        membersCount = artist.members_count;
+      }
+      pill.textContent = membersCount > 1 ? "Groupe" : "Solo";
+
+      row.appendChild(name);
+      row.appendChild(pill);
+      info.appendChild(row);
+
+      const meta = document.createElement("div");
+      meta.className = "artist-meta";
+
+      const year = artist.creationDate || artist.creation_date || "";
+      const parts = [];
+      if (year) parts.push(year);
+      if (membersCount) parts.push(membersCount + " membres");
+
+      meta.textContent = parts.join(" • ");
+      info.appendChild(meta);
+
+      card.appendChild(info);
+
+      // ✅ CLIC SUR LA CARTE → PAGE DÉTAIL
+      card.addEventListener("click", function (e) {
+        if (e.target.closest(".artist-play")) {
+          console.log("Play stub pour", artist.name);
+          return;
         }
+        if (artist.id == null) return;
+        window.location.href = "/artist.html?id=" + encodeURIComponent(artist.id);
+      });
 
-        // COVER
-        const cover = document.createElement("div");
-        cover.className = "artist-cover";
-
-        if (artist.image) {
-            cover.style.backgroundImage = "url(" + artist.image + ")";
-        } else {
-            const initial = (artist.name || "?").charAt(0).toUpperCase();
-            cover.textContent = initial;
-        }
-
-        // Bouton play (pour plus tard, quand vous aurez les extraits)
-        const playBtn = document.createElement("button");
-        playBtn.type = "button";
-        playBtn.className = "artist-play-btn";
-        playBtn.innerHTML = "▶";
-        cover.appendChild(playBtn);
-
-        card.appendChild(cover);
-
-        // INFOS TEXTE
-        const info = document.createElement("div");
-        info.className = "artist-info";
-
-        const row = document.createElement("div");
-        row.className = "artist-row";
-
-        const name = document.createElement("div");
-        name.className = "artist-name";
-        name.textContent = artist.name || "Unknown artist";
-
-        const pill = document.createElement("span");
-        pill.className = "artist-pill";
-
-        let membersCount = 0;
-        if (Array.isArray(artist.members)) {
-            membersCount = artist.members.length;
-        } else if (typeof artist.members_count === "number") {
-            membersCount = artist.members_count;
-        }
-        pill.textContent = membersCount > 1 ? "Groupe" : "Solo";
-
-        row.appendChild(name);
-        row.appendChild(pill);
-        info.appendChild(row);
-
-        const meta = document.createElement("div");
-        meta.className = "artist-meta";
-
-        const year = artist.creationDate || artist.creation_date || "";
-        const parts = [];
-
-        if (year) parts.push(year);
-        if (membersCount) parts.push(membersCount + " membres");
-
-        meta.textContent = parts.join(" • ");
-        info.appendChild(meta);
-
-        card.appendChild(info);
-
-        // ✅ CLIC SUR LA CARTE → PAGE DÉTAIL
-        card.addEventListener("click", function (e) {
-            // si on clique sur le bouton play : plus tard on fera la musique
-            if (e.target.closest(".artist-play-btn")) {
-                console.log("Play stub pour", artist.name);
-                return;
-            }
-            if (!artist.id) return;
-            window.location.href = "artist.html?id=" + encodeURIComponent(artist.id);
-        });
-
-        return card;
+      return card;
     }
 
     function renderResults(artists, lang) {
-        results.innerHTML = "";
-        results.dataset.hasContent = "1";
+      results.innerHTML = "";
+      results.dataset.hasContent = "1";
 
-        const t = translations[lang] || translations.fr;
+      const t = translations[lang] || translations.fr;
 
-        if (!artists || artists.length === 0) {
-            results.innerHTML = "<div class='results-empty'>" + t.empty + "</div>";
-            return;
-        }
+      if (!artists || artists.length === 0) {
+        results.innerHTML = "<div class='results-empty'>" + t.empty + "</div>";
+        return;
+      }
 
-        artists.forEach(function (artist) {
-            const card = createArtistCard(artist, lang);
-            results.appendChild(card);
-        });
+      artists.forEach(function (artist) {
+        const card = createArtistCard(artist, lang);
+        results.appendChild(card);
+      });
     }
 
     function loadArtists(lang) {
-        const currentLang = lang || langSelect.value || "fr";
+      const currentLang = lang || langSelect.value || "fr";
 
-        fetch("/api/artists")
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                renderResults(data, currentLang);
-            })
-            .catch(function () {
-                const t = translations[currentLang] || translations.fr;
-                results.innerHTML = "<div class='results-empty'>erreur de connexion à l’API.</div>";
-            });
+      fetch("/api/artists")
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          renderResults(data, currentLang);
+        })
+        .catch(function () {
+          results.innerHTML = "<div class='results-empty'>erreur de connexion à l’API.</div>";
+        });
     }
 
     function performSearch(query) {
-        const lang = langSelect.value || "fr";
+      const lang = langSelect.value || "fr";
 
-        if (!query) {
-            loadArtists(lang);
+      if (!query) {
+        loadArtists(lang);
+        return;
+      }
+
+      fetch("/api/artists?search=" + encodeURIComponent(query))
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.length === 1 && data[0].id != null) {
+            window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
             return;
-        }
-
-        fetch("/api/artists?search=" + encodeURIComponent(query))
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                // ✨ si un seul artiste trouvé → aller direct sur la page détail
-                if (data.length === 1 && data[0].id != null) {
-                    window.location.href = "artist.html?id=" + encodeURIComponent(data[0].id);
-                    return;
-                }
-                renderResults(data, lang);
-            })
-            .catch(function () {
-                results.innerHTML = "<div class='results-empty'>erreur de connexion à l’API.</div>";
-            });
+          }
+          renderResults(data, lang);
+        })
+        .catch(function () {
+          results.innerHTML = "<div class='results-empty'>erreur de connexion à l’API.</div>";
+        });
     }
 
     // Entrée dans la barre de recherche
     searchInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-            performSearch(searchInput.value.trim());
-        }
+      if (e.key === "Enter") {
+        performSearch(searchInput.value.trim());
+      }
     });
 
     // Langue sauvegardée
@@ -288,10 +291,10 @@
 
     // Changement de langue
     langSelect.addEventListener("change", function (e) {
-        const lang = e.target.value;
-        localStorage.setItem("lang", lang);
-        applyLanguage(lang);
-        loadArtists(lang);
+      const lang = e.target.value;
+      localStorage.setItem("lang", lang);
+      applyLanguage(lang);
+      loadArtists(lang);
     });
 
     // Langue par défaut + chargement initial des artistes
@@ -301,45 +304,45 @@
 
     // --- Gestion modale compte ---
     accountBtn.addEventListener("click", function () {
-        loginBackdrop.classList.remove("hidden");
-        loginBackdrop.style.display = "flex";
+      loginBackdrop.classList.remove("hidden");
+      loginBackdrop.style.display = "flex";
     });
 
     loginClose.addEventListener("click", function () {
-        loginBackdrop.classList.add("hidden");
-        loginBackdrop.style.display = "none";
+      loginBackdrop.classList.add("hidden");
+      loginBackdrop.style.display = "none";
     });
 
     loginBackdrop.addEventListener("click", function (e) {
-        if (e.target === loginBackdrop) {
-            loginBackdrop.classList.add("hidden");
-            loginBackdrop.style.display = "none";
-        }
+      if (e.target === loginBackdrop) {
+        loginBackdrop.classList.add("hidden");
+        loginBackdrop.style.display = "none";
+      }
     });
 
     loginForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const email = document.getElementById("login-email").value.trim();
-        const password = document.getElementById("login-password").value;
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
 
-        fetch("/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: email, password: password })
-        })
-        .then(function (res) {
-            if (!res.ok) throw new Error("login failed");
-            return res.json();
-        })
-        .then(function () {
-            loginBackdrop.classList.add("hidden");
-            loginBackdrop.style.display = "none";
-        })
-        .catch(function () {
-            alert("la connexion réelle nécessite un backend configuré.");
-        });
+      fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password })
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error("login failed");
+        return res.json();
+      })
+      .then(function () {
+        loginBackdrop.classList.add("hidden");
+        loginBackdrop.style.display = "none";
+      })
+      .catch(function () {
+        alert("la connexion réelle nécessite un backend configuré.");
+      });
     });
-</script>
+  </script>
 
 </body>
 </html>
