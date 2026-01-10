@@ -39,6 +39,8 @@
       unknownArtist: "Artiste inconnu",
       membersLabel: "Membres",
       creationDateLabel: "Année de création :",
+      firstAlbumLabel: "Premier album",
+      unknownLabel: "Inconnu",
       concertsTitle: "Concerts",
       relationsTitle: "Relations",
       backBtn: "Retour",
@@ -46,6 +48,15 @@
       nextArtist: "Artiste suivant",
       concertsBtn: "Concerts",
       relationsBtn: "Relations",
+      
+      // Artist page - messages dynamiques
+      noMembersInfo: "Aucune information sur les membres",
+      loadingConcerts: "Chargement des concerts...",
+      noConcerts: "Aucun concert programmé",
+      concertsLoadError: "Erreur lors du chargement des concerts",
+      noConcertsInfo: "Aucune information sur les concerts",
+      artistLoadError: "Erreur lors du chargement de l'artiste",
+      artistNotFound: "Artiste introuvable",
       
       // General
       apiError: "erreur de connexion à l'API.",
@@ -85,6 +96,8 @@
       unknownArtist: "Unknown artist",
       membersLabel: "Members",
       creationDateLabel: "Creation year:",
+      firstAlbumLabel: "First album",
+      unknownLabel: "Unknown",
       concertsTitle: "Concerts",
       relationsTitle: "Relations",
       backBtn: "Back",
@@ -92,6 +105,15 @@
       nextArtist: "Next artist",
       concertsBtn: "Concerts",
       relationsBtn: "Relations",
+      
+      // Artist page - dynamic messages
+      noMembersInfo: "No information about members",
+      loadingConcerts: "Loading concerts...",
+      noConcerts: "No scheduled concerts",
+      concertsLoadError: "Error loading concerts",
+      noConcertsInfo: "No information about concerts",
+      artistLoadError: "Error loading artist",
+      artistNotFound: "Artist not found",
       
       // General
       apiError: "API connection error.",
@@ -131,6 +153,8 @@
       unknownArtist: "Artista desconocido",
       membersLabel: "Miembros",
       creationDateLabel: "Año de creación:",
+      firstAlbumLabel: "Primer álbum",
+      unknownLabel: "Desconocido",
       concertsTitle: "Conciertos",
       relationsTitle: "Relaciones",
       backBtn: "Volver",
@@ -138,6 +162,15 @@
       nextArtist: "Artista siguiente",
       concertsBtn: "Conciertos",
       relationsBtn: "Relaciones",
+      
+      // Artist page - dynamic messages
+      noMembersInfo: "Sin información sobre los miembros",
+      loadingConcerts: "Cargando conciertos...",
+      noConcerts: "Sin conciertos programados",
+      concertsLoadError: "Error al cargar los conciertos",
+      noConcertsInfo: "Sin información sobre conciertos",
+      artistLoadError: "Error al cargar el artista",
+      artistNotFound: "Artista no encontrado",
       
       // General
       apiError: "error de conexión a la API.",
@@ -233,6 +266,11 @@
     const active = translations[lang] ? lang : DEFAULT_LANG;
     localStorage.setItem(STORAGE_KEY, active);
     applyTranslations(active);
+    
+    // Déclencher un événement personnalisé pour que les pages puissent réagir
+    const event = new CustomEvent('languageChanged', { detail: { lang: active } });
+    document.dispatchEvent(event);
+    
     return active;
   }
 

@@ -853,3 +853,35 @@ body {
   background: radial-gradient(1200px 800px at 30% 15%, #3b1a5a 0%, #2a1248 45%, #1b0b2e 100%) !important;
   background-attachment: fixed !important;
 }
+
+/* ═══════════════════════════════════════════
+   PATCH GLOBAL - DÉSACTIVER TOUTES LES ANIMATIONS/TRANSITIONS
+   ═══════════════════════════════════════════ */
+* {
+  transition: none !important;
+  animation: none !important;
+}
+
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Désactiver le smooth scroll */
+html {
+  scroll-behavior: auto !important;
+}
+
+/* Désactiver les animations sur les pseudo-éléments */
+*:hover {
+  transition: none !important;
+}
+
+*:active {
+  transition: none !important;
+}
+
+*:focus {
+  transition: none !important;
+}

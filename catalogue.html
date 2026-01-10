@@ -63,6 +63,13 @@
         return key;
       }
 
+      // Listener pour le changement de langue
+      document.addEventListener('languageChanged', function(e) {
+        const newLang = e.detail.lang;
+        // Recharger les artistes avec la nouvelle langue
+        loadArtists(newLang);
+      });
+
       function createArtistCard(artist, lang) {
         const card = document.createElement("article");
         card.className = "artist-card";
@@ -100,7 +107,7 @@
 
         const name = document.createElement("div");
         name.className = "artist-name";
-        name.textContent = artist.name || t("unknownArtist", "fr");
+        name.textContent = artist.name || t("unknownArtist", lang);
 
         const pill = document.createElement("span");
         pill.className = "artist-pill";
@@ -111,7 +118,7 @@
         } else if (typeof artist.members_count === "number") {
           membersCount = artist.members_count;
         }
-        pill.textContent = membersCount > 1 ? t("groupLabel", "fr") : t("soloLabel", "fr");
+        pill.textContent = membersCount > 1 ? t("groupLabel", lang) : t("soloLabel", lang);
 
         row.appendChild(name);
         row.appendChild(pill);
@@ -126,8 +133,8 @@
 
         if (membersCount) {
           const memberLabel = membersCount > 1
-            ? (window.I18N ? window.I18N.t("membersOther", "fr").replace("{count}", membersCount) : membersCount + " membres")
-            : (window.I18N ? window.I18N.t("membersOne", "fr") : "1 membre");
+            ? (window.I18N ? window.I18N.t("membersOther", lang).replace("{count}", membersCount) : membersCount + " membres")
+            : (window.I18N ? window.I18N.t("membersOne", lang) : "1 membre");
           parts.push(memberLabel);
         }
 

@@ -135,6 +135,15 @@
         return key;
       }
 
+      // Listener pour le changement de langue
+      document.addEventListener('languageChanged', function(e) {
+        const newLang = e.detail.lang;
+        // Si des résultats sont affichés, les recharger avec la nouvelle langue
+        if (results && results.dataset.hasContent === "1") {
+          loadArtists(newLang);
+        }
+      });
+
       function createArtistCard(artist, lang) {
         const card = document.createElement("article");
         card.className = "artist-card";
