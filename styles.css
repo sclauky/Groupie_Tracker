@@ -730,7 +730,120 @@ body.detail-open #results-page {
   .detail-layout {
     grid-template-columns: 1fr;
   }
-}}
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE NAVBAR (MOBILE/TABLET)
+   ═══════════════════════════════════════════ */
+
+/* Tablette : réduire espaces et tailles */
+@media (max-width: 900px) {
+  .hero-controls {
+    padding: 0 20px;
+    gap: 16px;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .nav-home-link {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+}
+
+/* Mobile : adaptation compacte sans menu burger */
+@media (max-width: 768px) {
+  .top-nav {
+    height: auto;
+    min-height: var(--nav-height);
+    padding: 8px 12px;
+  }
+
+  .hero-controls {
+    padding: 0;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Première ligne : liens et sélecteur langue */
+  .nav-home-link {
+    font-size: 11px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+
+  .options {
+    gap: 8px;
+    order: 1;
+  }
+
+  .option-group {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .avatar-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .lang-select {
+    font-size: 11px;
+  }
+
+  /* Deuxième ligne : barre de recherche pleine largeur */
+  .search-box {
+    order: 10;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 8px;
+  }
+
+  .search-input {
+    font-size: 12px;
+  }
+
+  .search-icon {
+    font-size: 13px;
+  }
+}
+
+/* Très petit écran : optimisation extrême */
+@media (max-width: 480px) {
+  .top-nav {
+    padding: 6px 8px;
+  }
+
+  .hero-controls {
+    gap: 8px;
+  }
+
+  .nav-home-link {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+
+  .avatar-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+
+  .lang-select {
+    font-size: 10px;
+  }
+
+  .search-box {
+    padding: 5px 12px;
+  }
+}
 
 /* ═══════════════════════════════════════════
    OVERRIDE GLOBAL BACKGROUND (FIX FOND BLANC)

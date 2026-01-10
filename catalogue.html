@@ -2,19 +2,19 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>catalogue – groupie tracker</title>
+  <title data-i18n="pageTitleCatalog">Catalogue – Groupie Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="styles.css">
-  <script src="/assets/js/i18n.js" defer></script>
+  <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
   <!-- NAVBAR STICKY GLOBALE -->
   <header class="top-nav">
     <div class="hero-controls">
       <!-- LIEN ACCUEIL -->
-      <a href="/index.html" class="nav-home-link">Accueil</a>
+      <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
       <!-- LIEN CATALOGUE -->
-      <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
+      <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
 
       <div class="control-surface search-box">
         <span class="search-icon">🔍</span>
@@ -29,7 +29,7 @@
       </div>
       <div class="options">
         <div class="control-surface option-group">
-          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
+          <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
           <span>🌐</span>
           <select id="lang-select" class="lang-select" title="Langue du site">
             <option value="fr">FR</option>
@@ -44,7 +44,7 @@
   <!-- CONTENU / CATALOGUE -->
   <main class="content" id="results-page">
     <section>
-      <div id="results-title" class="results-title">Catalogue</div>
+      <div id="results-title" class="results-title" data-i18n="resultsTitle">Catalogue</div>
       <div id="results" class="results-grid"></div>
     </section>
   </main>

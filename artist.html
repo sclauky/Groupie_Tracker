@@ -2,20 +2,20 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title data-i18n="pageTitleArtist">artiste – groupie tracker</title>
+  <title data-i18n="pageTitleArtist">Artiste – Groupie Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="artist.css">
-  <script src="/assets/js/i18n.js" defer></script>
+  <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
   <!-- NAVBAR STICKY GLOBALE -->
   <header class="top-nav">
     <div class="hero-controls">
       <!-- LIEN ACCUEIL -->
-      <a href="/index.html" class="nav-home-link">Accueil</a>
-  <!-- LIEN CATALOGUE -->
-  <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
+      <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
+      <!-- LIEN CATALOGUE -->
+      <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
 
       <div class="control-surface search-box">
         <span class="search-icon">🔍</span>
@@ -30,7 +30,7 @@
       </div>
       <div class="options">
         <div class="control-surface option-group">
-          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
+          <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
           <span>🌐</span>
           <select id="lang-select" class="lang-select" title="Langue du site">
             <option value="fr">FR</option>
@@ -44,13 +44,13 @@
 
   <div class="artist-page">
     <!-- Bouton retour en haut à droite -->
-    <button id="backBtn" class="btn secondary btn-retour" onclick="window.history.back()">Retour</button>
+    <button id="backBtn" class="btn secondary btn-retour" data-i18n="backBtn" onclick="window.history.back()">Retour</button>
 
     <!-- Gros bloc principal avec flèches en overlay -->
     <div class="artist-main-card">
       <!-- Flèches de navigation -->
-      <button id="prevArtistArrow" class="nav-arrow nav-left" aria-label="Artiste précédent" title="Artiste précédent">←</button>
-      <button id="nextArtistArrow" class="nav-arrow nav-right" aria-label="Artiste suivant" title="Artiste suivant">→</button>
+      <button id="prevArtistArrow" class="nav-arrow nav-left" data-i18n-aria-label="prevArtist" aria-label="Artiste précédent" data-i18n-title="prevArtist" title="Artiste précédent">←</button>
+      <button id="nextArtistArrow" class="nav-arrow nav-right" data-i18n-aria-label="nextArtist" aria-label="Artiste suivant" data-i18n-title="nextArtist" title="Artiste suivant">→</button>
 
       <div class="artist-content">
         <section id="overview" class="hero-card">
@@ -60,8 +60,8 @@
             <p id="artist-description" class="description"></p>
             <div class="artist-actions-row">
               <div class="artist-ctas">
-                <a href="#concerts" class="btn primary">Concerts</a>
-                <a href="#relations" class="btn secondary">Relations</a>
+                <a href="#concerts" class="btn primary" data-i18n="concertsBtn">Concerts</a>
+                <a href="#relations" class="btn secondary" data-i18n="relationsBtn">Relations</a>
               </div>
               <div class="artist-meta-chips" id="artist-chips"></div>
             </div>
@@ -78,7 +78,7 @@
           </article>
 
           <article id="relations" class="panel section-card">
-            <h3>Relations</h3>
+            <h3 data-i18n="relationsTitle">Relations</h3>
             <div id="relations-list" class="relations-container"></div>
           </article>
 
