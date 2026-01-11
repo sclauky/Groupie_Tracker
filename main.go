@@ -37,13 +37,13 @@ type Lieux struct {
 }
 
 // artistes
-func HandlerArtistes() {
+func HandlerArtistes() ([]Artist, error) {
 	url := "https://groupietrackers.herokuapp.com/api/artists"
 
 	response, err := http.Get(url)
 	if err != nil {
 		fmt.Println("Erreur lors de la requête HTTP :", err)
-		return
+		return nil, err
 
 	}
 
@@ -51,11 +51,20 @@ func HandlerArtistes() {
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		fmt.Println("Erreur lors de la lecture de la réponse :", err)
-		return
+		return nil, err
 	}
 
 	fmt.Println(string(body))
 
+	//decoage json
+
+	var artists []Artist
+	if err := json.Unmarshal(body, &artists); err != nil {
+		fmt.Println("Erreur lors du décodage JSON :", err)
+		return nil, err
+	}
+
+	return artists, nil
 }
 
 // lieux
