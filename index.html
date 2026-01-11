@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groupie Tracker</title>
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="hero-controls">
+      <a href="/index.html" class="nav-home-link">Accueil</a>
+      <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
+
+      <div class="control-surface search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          placeholder="recherche"
+          autocomplete="off"
+        />
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+
+      <div class="options">
+        <div class="control-surface option-group">
+          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img
+      src="/assets/newheader.png"
+      alt="Groupie Tracker interface"
+      class="hero-img"
+      draggable="false"
+    />
+    <div class="hero-content"></div>
+  </section>
+
+  <main class="content" id="results-page">
+    <section>
+      <div id="results-title" class="results-title">Catalogue</div>
+      <div id="results" class="results-grid"></div>
+    </section>
+  </main>
+
+  <div id="login-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="login-title" class="modal-title">connexion</div>
+        <button id="login-close" class="modal-close" type="button">✕</button>
+      </div>
+      <form id="login-form">
+        <label id="login-email-label" class="modal-label" for="login-email">adresse mail</label>
+        <input id="login-email" class="modal-input" type="email" required />
+
+        <label id="login-password-label" class="modal-label" for="login-password">mot de passe</label>
+        <input id="login-password" class="modal-input" type="password" required />
+
+        <button id="login-submit" class="modal-submit" type="submit">se connecter</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("search-input");
+      const searchDropdown = document.getElementById("search-dropdown");
+
+      const resultsPage = document.getElementById("results-page");
+      const results = document.getElementById("results");
+
+      const accountBtn = document.getElementById("account-btn");
+      const loginBackdrop = document.getElementById("login-backdrop");
+      const loginClose = document.getElementById("login-close");
+      const loginForm = document.getElementById("login-form");
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function showResultsPage() {
+        if (resultsPage) resultsPage.style.display = "block";
+      }
+
+      function closeDropdown() {
+        searchDropdown.classList.remove("active");
+        searchDropdown.innerHTML = "";
+      }
+
+      function createArtistCard(artist) {
+        const card = document.createElement("article");
+        card.className = "artist-card";
+
+        if (artist.id != null) card.dataset.id = artist.id;
+
+        const cover = document.createElement("div");
+        cover.className = "artist-cover";
+        if (artist.image) cover.style.backgroundImage = "url(" + artist.image + ")";
+        else cover.textContent = (artist.name || "?").charAt(0).toUpperCase();
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "artist-play";
+        playBtn.innerHTML = "▶";
+        cover.appendChild(playBtn);
+
+        const coverWrap = document.createElement("div");
+        coverWrap.className = "artist-cover-wrapper";
+        coverWrap.appendChild(cover);
+        card.appendChild(coverWrap);
+
+        const info = document.createElement("div");
+        info.className = "artist-info";
+
+        const row = document.createElement("div");
+        row.className = "artist-row";
+
+        const name = document.createElement("div");
+        name.className = "artist-name";
+        name.textContent = artist.name || "Artiste inconnu";
+
+        const pill = document.createElement("span");
+        pill.className = "artist-pill";
+
+        let membersCount = 0;
+        if (Array.isArray(artist.members)) membersCount = artist.members.length;
+        pill.textContent = membersCount > 1 ? "Groupe" : "Solo";
+
+        row.appendChild(name);
+        row.appendChild(pill);
+        info.appendChild(row);
+
+        const meta = document.createElement("div");
+        meta.className = "artist-meta";
+
+        const year = artist.creationDate || "";
+        const parts = [];
+        if (year) parts.push(year);
+
+        if (membersCount) {
+          const memberLabel = membersCount > 1 ? membersCount + " membres" : "1 membre";
+          parts.push(memberLabel);
+        }
+
+        meta.textContent = parts.join(" • ");
+        info.appendChild(meta);
+
+        card.appendChild(info);
+
+        card.addEventListener("click", function (e) {
+          if (e.target.closest(".artist-play")) return;
+          if (artist.id == null) return;
+          window.location.href = "/artist.html?id=" + encodeURIComponent(artist.id);
+        });
+
+        return card;
+      }
+
+      function renderResults(artists) {
+        showResultsPage();
+        results.innerHTML = "";
+        results.dataset.hasContent = "1";
+
+        if (!artists || artists.length === 0) {
+          results.innerHTML = "<div class='results-empty'>" + escapeHtml("Aucun résultat") + "</div>";
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        artists.forEach(function (artist) {
+          frag.appendChild(createArtistCard(artist));
+        });
+        results.appendChild(frag);
+      }
+
+      function loadArtists() {
+        fetch("/api/artists")
+          .then(function (res) { return res.json(); })
+          .then(function (data) { renderResults(data); })
+          .catch(function () {
+            showResultsPage();
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml("Erreur lors du chargement des artistes.") + "</div>";
+          });
+      }
+
+      function performSearch(query) {
+        const q = (query || "").trim();
+
+        if (!q) {
+          loadArtists();
+          return;
+        }
+
+        fetch("/api/artists?search=" + encodeURIComponent(q))
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (Array.isArray(data) && data.length === 1 && data[0].id != null) {
+              window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
+              return;
+            }
+            renderResults(data);
+          })
+          .catch(function () {
+            showResultsPage();
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml("Erreur lors de la recherche.") + "</div>";
+          });
+      }
+
+      function renderSuggestions(items) {
+        if (!items || items.length === 0) {
+          searchDropdown.innerHTML =
+            "<div style='padding:12px;color:var(--muted);text-align:center;font-size:12px;'>Aucun résultat</div>";
+          searchDropdown.classList.add("active");
+          return;
+        }
+
+        searchDropdown.innerHTML = "";
+        const frag = document.createDocumentFragment();
+
+        items.slice(0, 8).forEach(function (it) {
+          const row = document.createElement("div");
+          row.className = "search-result-item";
+
+          const info = document.createElement("div");
+          info.className = "search-result-info";
+
+          const name = document.createElement("div");
+          name.className = "search-result-name";
+          name.textContent = it.value || "";
+
+          const meta = document.createElement("div");
+          meta.className = "search-result-meta";
+          meta.textContent = it.type || "";
+
+          info.appendChild(name);
+          info.appendChild(meta);
+          row.appendChild(info);
+
+          row.addEventListener("click", function () {
+            closeDropdown();
+
+            if (it.type === "artist" && it.artistId != null) {
+              window.location.href = "/artist.html?id=" + encodeURIComponent(it.artistId);
+              return;
+            }
+
+            searchInput.value = it.value || "";
+            performSearch(searchInput.value);
+          });
+
+          frag.appendChild(row);
+        });
+
+        searchDropdown.appendChild(frag);
+        searchDropdown.classList.add("active");
+      }
+
+      function fetchSuggestions(q) {
+        return fetch("/api/suggestions?q=" + encodeURIComponent(q))
+          .then(function (res) {
+            if (!res.ok) throw new Error("no suggestions endpoint");
+            return res.json();
+          });
+      }
+
+      let debounceTimer = null;
+
+      searchInput.addEventListener("input", function (e) {
+        const q = e.target.value.trim();
+        if (debounceTimer) clearTimeout(debounceTimer);
+
+        if (!q) {
+          closeDropdown();
+          return;
+        }
+
+        debounceTimer = setTimeout(function () {
+          fetchSuggestions(q)
+            .then(function (items) {
+              renderSuggestions(items);
+            })
+            .catch(function () {
+              fetch("/api/artists")
+                .then(function (res) { return res.json(); })
+                .then(function (artists) {
+                  const qLower = q.toLowerCase();
+                  const fallback = (artists || [])
+                    .filter(function (a) { return (a.name || "").toLowerCase().includes(qLower); })
+                    .slice(0, 8)
+                    .map(function (a) { return { type: "artist", value: a.name, artistId: a.id }; });
+                  renderSuggestions(fallback);
+                })
+                .catch(function () { closeDropdown(); });
+            });
+        }, 120);
+      });
+
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          closeDropdown();
+          performSearch(searchInput.value);
+        } else if (e.key === "Escape") {
+          closeDropdown();
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".search-box")) closeDropdown();
+      });
+
+      loadArtists();
+
+      accountBtn.addEventListener("click", function () {
+        loginBackdrop.classList.remove("hidden");
+        loginBackdrop.style.display = "flex";
+      });
+
+      loginClose.addEventListener("click", function () {
+        loginBackdrop.classList.add("hidden");
+        loginBackdrop.style.display = "none";
+      });
+
+      loginBackdrop.addEventListener("click", function (e) {
+        if (e.target === loginBackdrop) {
+          loginBackdrop.classList.add("hidden");
+          loginBackdrop.style.display = "none";
+        }
+      });
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        alert("Login non disponible (backend requis).");
+      });
+    });
+  </script>
+</body>
+</html>
