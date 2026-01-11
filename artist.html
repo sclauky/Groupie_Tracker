@@ -4,17 +4,15 @@
   <meta charset="UTF-8">
   <title data-i18n="pageTitleArtist">Artiste – Groupie Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="artist.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/artist.css">
   <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
 
   <header class="top-nav">
     <div class="hero-controls">
-      <!-- LIEN ACCUEIL -->
       <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
-      <!-- LIEN CATALOGUE -->
       <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
 
       <div class="control-surface search-box">
@@ -25,9 +23,11 @@
           type="text"
           data-i18n-placeholder="searchPlaceholder"
           placeholder="recherche"
+          autocomplete="off"
         />
         <div id="search-dropdown" class="search-dropdown"></div>
       </div>
+
       <div class="options">
         <div class="control-surface option-group">
           <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
@@ -43,14 +43,11 @@
   </header>
 
   <div class="artist-page">
-    <!-- Bouton retour en haut à droite -->
-    <button id="backBtn" class="btn secondary btn-retour" data-i18n="backBtn" onclick="window.location.href='/catalogue.html'">Retour</button>
+    <button id="backBtn" class="btn secondary btn-retour" data-i18n="backBtn" type="button">Retour</button>
 
-    <!-- Gros bloc principal avec flèches en overlay -->
     <div class="artist-main-card">
-      <!-- Flèches de navigation -->
-      <button id="prevArtistArrow" class="nav-arrow nav-left" data-i18n-aria-label="prevArtist" aria-label="Artiste précédent" data-i18n-title="prevArtist" title="Artiste précédent">←</button>
-      <button id="nextArtistArrow" class="nav-arrow nav-right" data-i18n-aria-label="nextArtist" aria-label="Artiste suivant" data-i18n-title="nextArtist" title="Artiste suivant">→</button>
+      <button id="prevArtistArrow" class="nav-arrow nav-left" data-i18n-aria-label="prevArtist" aria-label="Artiste précédent" data-i18n-title="prevArtist" title="Artiste précédent" type="button">←</button>
+      <button id="nextArtistArrow" class="nav-arrow nav-right" data-i18n-aria-label="nextArtist" aria-label="Artiste suivant" data-i18n-title="nextArtist" title="Artiste suivant" type="button">→</button>
 
       <div class="artist-content">
         <section id="overview" class="hero-card">
@@ -58,6 +55,7 @@
             <h1 id="artist-name">Nom de l'artiste</h1>
             <p id="artist-type" class="muted"></p>
             <p id="artist-description" class="description"></p>
+
             <div class="artist-actions-row">
               <div class="artist-ctas">
                 <a href="#concerts" class="btn primary" data-i18n="concertsBtn">Concerts</a>
@@ -66,6 +64,7 @@
               <div class="artist-meta-chips" id="artist-chips"></div>
             </div>
           </div>
+
           <div class="hero-right">
             <img id="artist-image" class="poster" src="" alt="image artiste" />
           </div>
@@ -91,8 +90,25 @@
     </div>
   </div>
 
+  <div id="login-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="login-title" class="modal-title" data-i18n="loginTitle">connexion</div>
+        <button id="login-close" class="modal-close" type="button">✕</button>
+      </div>
+      <form id="login-form">
+        <label id="login-email-label" class="modal-label" for="login-email" data-i18n="loginEmail">adresse mail</label>
+        <input id="login-email" class="modal-input" type="email" required />
+
+        <label id="login-password-label" class="modal-label" for="login-password" data-i18n="loginPassword">mot de passe</label>
+        <input id="login-password" class="modal-input" type="password" required />
+
+        <button id="login-submit" class="modal-submit" type="submit" data-i18n="loginSubmit">se connecter</button>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // Artist descriptions
     const artistDescriptions = {
       "Queen": "Groupe de rock britannique mythique, connu pour son éclectisme musical, ses performances grandioses et son influence majeure sur l'histoire du rock.",
       "SOJA": "Groupe de reggae engagé mêlant messages sociaux, spiritualité et sonorités roots modernes.",
@@ -148,7 +164,6 @@
       "The Chainsmokers": "Duo électro-pop connu pour ses titres accrocheurs et atmosphériques."
     };
 
-    // Map artist names to pastel gradient backgrounds
     const artistColorMap = {
       "Rihanna": "linear-gradient(135deg, #ffc0d9 0%, #e8d4ff 50%, #ffd7b5 100%)",
       "Pink Floyd": "linear-gradient(135deg, #d4c5ff 0%, #b5c8ff 50%, #c4b5ff 100%)",
@@ -159,6 +174,14 @@
       "Metallica": "linear-gradient(135deg, #d4d4d4 0%, #a8a8a8 50%, #c0c0c0 100%)",
       "Arctic Monkeys": "linear-gradient(135deg, #e8d4ff 0%, #d4e4ff 50%, #d4d7ff 100%)"
     };
+
+    function normalizeString(str) {
+      return String(str || "")
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
 
     function hexToRgb(hex) {
       const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -180,61 +203,298 @@
     }
 
     function getArtistBackgroundGradient(artistName) {
-      if (artistColorMap[artistName]) {
-        return artistColorMap[artistName];
-      }
-      // Generate pastel color from artist name hash as fallback
-      const hash = artistName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      if (artistColorMap[artistName]) return artistColorMap[artistName];
+      const name = String(artistName || "artist");
+      const hash = name.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       const hue = (hash * 137.5) % 360;
       const saturation = 40;
       const lightness = 80;
       return "linear-gradient(135deg, hsl(" + hue + ", " + saturation + "%, " + lightness + "%) 0%, hsl(" + ((hue + 30) % 360) + ", " + saturation + "%, " + (lightness - 5) + "%) 50%, hsl(" + ((hue + 60) % 360) + ", " + saturation + "%, " + (lightness + 5) + "%) 100%)";
     }
 
-    // Artist navigation logic
     let allArtists = [];
     let currentArtistIndex = -1;
 
-    function setupArtistNavigation(artists, currentId) {
-      allArtists = artists;
-      currentArtistIndex = artists.findIndex(function(a) { return a.id == currentId; });
-      
-      const prevBtn = document.getElementById("prevArtistArrow");
-      const nextBtn = document.getElementById("nextArtistArrow");
-      
-      if (prevBtn && nextBtn) {
-        // Disable buttons at boundaries
-        prevBtn.disabled = currentArtistIndex <= 0;
-        nextBtn.disabled = currentArtistIndex >= artists.length - 1;
-        
-        // Click handlers - navigation instantanée
-        prevBtn.onclick = function() {
-          if (currentArtistIndex > 0) {
-            const prevArtist = artists[currentArtistIndex - 1];
-            window.location.href = "/artist.html?id=" + prevArtist.id;
-          }
-        };
-        
-        nextBtn.onclick = function() {
-          if (currentArtistIndex < artists.length - 1) {
-            const nextArtist = artists[currentArtistIndex + 1];
-            window.location.href = "/artist.html?id=" + nextArtist.id;
-          }
-        };
-      }
+    function getLang() {
+      return (window.I18N && window.I18N.getLang && window.I18N.getLang()) || "fr";
     }
 
-    // Keyboard navigation - instantanée
-    document.addEventListener("keydown", function(e) {
-      // Ignorer si on est dans l'input de recherche
-      if (e.target.id === "search-input") return;
-      
+    function t(key, lang) {
+      if (window.I18N && typeof window.I18N.t === "function") return window.I18N.t(key, lang);
+      return key;
+    }
+
+    function closeDropdown() {
+      const dd = document.getElementById("search-dropdown");
+      dd.classList.remove("active");
+      dd.innerHTML = "";
+    }
+
+    function renderSuggestions(items) {
+      const dd = document.getElementById("search-dropdown");
+      dd.innerHTML = "";
+
+      if (!items || items.length === 0) {
+        dd.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun résultat</div>";
+        dd.classList.add("active");
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+
+      items.slice(0, 8).forEach(function (it) {
+        const row = document.createElement("div");
+        row.className = "search-result-item";
+
+        const info = document.createElement("div");
+        info.className = "search-result-info";
+
+        const name = document.createElement("div");
+        name.className = "search-result-name";
+        name.textContent = it.value || "";
+
+        const meta = document.createElement("div");
+        meta.className = "search-result-meta";
+        meta.textContent = it.type || "";
+
+        info.appendChild(name);
+        info.appendChild(meta);
+        row.appendChild(info);
+
+        row.addEventListener("click", function () {
+          closeDropdown();
+          if (it.type === "artist" && it.artistId != null) {
+            window.location.href = "/artist.html?id=" + encodeURIComponent(it.artistId);
+            return;
+          }
+          const input = document.getElementById("search-input");
+          input.value = it.value || "";
+          performSearch(input.value);
+        });
+
+        frag.appendChild(row);
+      });
+
+      dd.appendChild(frag);
+      dd.classList.add("active");
+    }
+
+    function fetchSuggestions(q) {
+      return fetch("/api/suggestions?q=" + encodeURIComponent(q))
+        .then(function (res) {
+          if (!res.ok) throw new Error("no suggestions endpoint");
+          return res.json();
+        });
+    }
+
+    function performSearch(query) {
+      const lang = getLang();
+      const q = String(query || "").trim();
+      if (!q) return;
+
+      fetch("/api/artists?search=" + encodeURIComponent(q))
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (Array.isArray(data) && data.length === 1 && data[0].id != null) {
+            window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
+            return;
+          }
+          window.location.href = "/catalogue.html?search=" + encodeURIComponent(q);
+        })
+        .catch(function () {
+          alert(t("apiError", lang));
+        });
+    }
+
+    function setupArtistNavigation(artists, currentId) {
+      allArtists = artists;
+      currentArtistIndex = artists.findIndex(function (a) { return String(a.id) === String(currentId); });
+
+      const prevBtn = document.getElementById("prevArtistArrow");
+      const nextBtn = document.getElementById("nextArtistArrow");
+
+      if (!prevBtn || !nextBtn) return;
+
+      prevBtn.disabled = currentArtistIndex <= 0;
+      nextBtn.disabled = currentArtistIndex >= artists.length - 1;
+
+      prevBtn.addEventListener("click", function () {
+        if (currentArtistIndex > 0) {
+          const prevArtist = artists[currentArtistIndex - 1];
+          window.location.href = "/artist.html?id=" + encodeURIComponent(prevArtist.id);
+        }
+      });
+
+      nextBtn.addEventListener("click", function () {
+        if (currentArtistIndex < artists.length - 1) {
+          const nextArtist = artists[currentArtistIndex + 1];
+          window.location.href = "/artist.html?id=" + encodeURIComponent(nextArtist.id);
+        }
+      });
+    }
+
+    function setArtistTheme(artistName) {
+      const bgGradient = getArtistBackgroundGradient(artistName);
+      document.documentElement.style.setProperty("--artist-bg", bgGradient);
+
+      const accentHex = extractAccentColorFromArtist(artistName);
+      const accentRgb = hexToRgb(accentHex);
+      document.documentElement.style.setProperty("--artist-accent", accentHex);
+      document.documentElement.style.setProperty("--artist-accent-rgb", accentRgb);
+    }
+
+    function setChips(artist, membersCount) {
+      const chips = document.getElementById("artist-chips");
+      if (!chips) return;
+
+      chips.innerHTML = "";
+
+      const chipData = [
+        { label: "Année", value: artist.creationDate || "N/A" },
+        { label: "Premier album", value: artist.firstAlbum || "Inconnu" },
+        { label: "Membres", value: String(membersCount) }
+      ];
+
+      chipData.forEach(function (c) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = c.label + ": " + c.value;
+        chips.appendChild(chip);
+      });
+    }
+
+    function setMembers(artist) {
+      const membersList = document.getElementById("members-list");
+      if (!membersList) return;
+
+      membersList.innerHTML = "";
+
+      if (Array.isArray(artist.members) && artist.members.length > 0) {
+        artist.members.forEach(function (member) {
+          const li = document.createElement("li");
+          li.textContent = member;
+          membersList.appendChild(li);
+        });
+        return;
+      }
+
+      const li = document.createElement("li");
+      li.textContent = "Aucune information sur les membres";
+      membersList.appendChild(li);
+    }
+
+    function setDescription(artist, typeText) {
+      const desc = document.getElementById("artist-description");
+      if (!desc) return;
+
+      const name = artist.name || "";
+      const staticDesc = artistDescriptions[name];
+
+      if (staticDesc) {
+        desc.textContent = staticDesc;
+        return;
+      }
+
+      const year = artist.creationDate || "N/A";
+      desc.textContent = name + " est un(e) artiste " + String(typeText || "").toLowerCase() + ", actif(ve) depuis " + year + ".";
+    }
+
+    function setHeader(artist) {
+      const nameEl = document.getElementById("artist-name");
+      const typeEl = document.getElementById("artist-type");
+      const img = document.getElementById("artist-image");
+
+      const name = artist.name || "Unknown Artist";
+      const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
+      const typeText = membersCount > 1 ? "Groupe" : "Solo";
+
+      if (nameEl) nameEl.textContent = name;
+      if (typeEl) typeEl.textContent = typeText + " • " + membersCount + " membre(s)";
+
+      const imageUrl = artist.image || "";
+      if (img) {
+        img.src = imageUrl;
+        img.alt = name;
+      }
+
+      setArtistTheme(name);
+      setChips(artist, membersCount);
+      setDescription(artist, typeText);
+      setMembers(artist);
+    }
+
+    function renderConcertsFromRelations(datesLocations) {
+      const concertsList = document.getElementById("concerts-list");
+      const relContainer = document.getElementById("relations-list");
+
+      if (concertsList) concertsList.innerHTML = "";
+      if (relContainer) relContainer.innerHTML = "";
+
+      const keys = datesLocations ? Object.keys(datesLocations) : [];
+      if (keys.length === 0) {
+        if (concertsList) concertsList.innerHTML = "<p>Aucun concert programmé</p>";
+        return;
+      }
+
+      keys.forEach(function (location) {
+        const dates = datesLocations[location] || [];
+
+        if (concertsList) {
+          const concertBlock = document.createElement("div");
+          concertBlock.className = "concert-block";
+
+          const locationTitle = document.createElement("h4");
+          locationTitle.textContent = String(location).replace(/-/g, ", ").replace(/_/g, " ");
+          concertBlock.appendChild(locationTitle);
+
+          const datesList = document.createElement("ul");
+          dates.forEach(function (date) {
+            const dateLi = document.createElement("li");
+            dateLi.textContent = date;
+            datesList.appendChild(dateLi);
+          });
+
+          concertBlock.appendChild(datesList);
+          concertsList.appendChild(concertBlock);
+        }
+
+        if (relContainer) {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = String(location).replace(/-/g, ", ").replace(/_/g, " ");
+          relContainer.appendChild(chip);
+        }
+      });
+    }
+
+    function loadRelations(relationsUrl) {
+      const concertsList = document.getElementById("concerts-list");
+      if (concertsList) concertsList.innerHTML = "<p>Chargement des concerts...</p>";
+
+      if (!relationsUrl) {
+        if (concertsList) concertsList.innerHTML = "<p>Aucune information sur les concerts</p>";
+        return;
+      }
+
+      fetch(relationsUrl)
+        .then(function (res) { return res.json(); })
+        .then(function (relationsData) {
+          const datesLocations = relationsData && relationsData.datesLocations ? relationsData.datesLocations : {};
+          renderConcertsFromRelations(datesLocations);
+        })
+        .catch(function () {
+          if (concertsList) concertsList.innerHTML = "<p>Erreur lors du chargement des concerts</p>";
+        });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.target && e.target.id === "search-input") return;
       if (e.key === "ArrowLeft" && currentArtistIndex > 0) {
         const prevArtist = allArtists[currentArtistIndex - 1];
-        window.location.href = "/artist.html?id=" + prevArtist.id;
-      } else if (e.key === "ArrowRight" && currentArtistIndex < allArtists.length - 1) {
+        window.location.href = "/artist.html?id=" + encodeURIComponent(prevArtist.id);
+      } else if (e.key === "ArrowRight" && currentArtistIndex >= 0 && currentArtistIndex < allArtists.length - 1) {
         const nextArtist = allArtists[currentArtistIndex + 1];
-        window.location.href = "/artist.html?id=" + nextArtist.id;
+        window.location.href = "/artist.html?id=" + encodeURIComponent(nextArtist.id);
       }
     });
 
@@ -243,258 +503,129 @@
       const artistId = params.get("id");
 
       if (!artistId) {
-        window.location.href = "/";
+        window.location.href = "/index.html";
         return;
       }
 
-      const activeLang = (window.I18N && window.I18N.getLang()) || "fr";
-      if (window.I18N) {
-        window.I18N.applyTranslations(activeLang);
+      const activeLang = getLang();
+      if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(activeLang);
+
+      const backBtn = document.getElementById("backBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          window.location.href = "/catalogue.html";
+        });
       }
 
-      const API_URL = "/api/artists";
+      const langSelect = document.getElementById("lang-select");
+      if (langSelect) {
+        langSelect.addEventListener("change", function (e) {
+          if (window.I18N && window.I18N.setLang) window.I18N.setLang(e.target.value);
+          location.reload();
+        });
+      }
 
-      // ===== SEARCH FUNCTIONALITY =====
+      const accountBtn = document.getElementById("account-btn");
+      const loginBackdrop = document.getElementById("login-backdrop");
+      const loginClose = document.getElementById("login-close");
+      const loginForm = document.getElementById("login-form");
+
+      if (accountBtn && loginBackdrop) {
+        accountBtn.addEventListener("click", function () {
+          loginBackdrop.classList.remove("hidden");
+          loginBackdrop.style.display = "flex";
+        });
+      }
+
+      if (loginClose && loginBackdrop) {
+        loginClose.addEventListener("click", function () {
+          loginBackdrop.classList.add("hidden");
+          loginBackdrop.style.display = "none";
+        });
+      }
+
+      if (loginBackdrop) {
+        loginBackdrop.addEventListener("click", function (e) {
+          if (e.target === loginBackdrop) {
+            loginBackdrop.classList.add("hidden");
+            loginBackdrop.style.display = "none";
+          }
+        });
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          alert("Login non disponible (backend requis).");
+        });
+      }
+
       const searchInput = document.getElementById("search-input");
-      const searchDropdown = document.getElementById("search-dropdown");
+      let debounceTimer = null;
 
-      // Fonction pour normaliser les chaînes (insensible casse + accents)
-      function normalizeString(str) {
-        return str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      }
-
-      // Recherche et dropdown
-      if (searchInput && searchDropdown) {
+      if (searchInput) {
         searchInput.addEventListener("input", function (e) {
-          const query = normalizeString(e.target.value);
+          const raw = e.target.value || "";
+          const q = raw.trim();
 
-          if (query.length === 0) {
-            searchDropdown.classList.remove("active");
+          if (debounceTimer) clearTimeout(debounceTimer);
+
+          if (!q) {
+            closeDropdown();
             return;
           }
 
-          // Filtrer les artistes (limiter à 8 résultats)
-          const filtered = allArtists
-            .filter(function (a) {
-              return normalizeString(a.name).includes(query);
-            })
-            .slice(0, 8);
-
-          if (filtered.length === 0) {
-            searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun artiste trouvé</div>";
-            searchDropdown.classList.add("active");
-            return;
-          }
-
-          // Créer les items du dropdown
-          searchDropdown.innerHTML = filtered
-            .map(function (artist) {
-              const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
-              const meta = membersCount > 1
-                ? membersCount + " membres"
-                : membersCount === 1 ? "1 membre" : "Solo";
-              
-              return `
-                <div class="search-result-item" onclick="window.location.href = '/artist.html?id=' + ${artist.id}">
-                  <img src="${artist.image || ''}" alt="" class="search-result-img" onerror="this.style.backgroundImage='linear-gradient(135deg, #3b1a5a, #2a1248)'">
-                  <div class="search-result-info">
-                    <div class="search-result-name">${artist.name}</div>
-                    <div class="search-result-meta">${meta}</div>
-                  </div>
-                </div>
-              `;
-            })
-            .join("");
-
-          searchDropdown.classList.add("active");
+          debounceTimer = setTimeout(function () {
+            fetchSuggestions(q)
+              .then(function (items) {
+                renderSuggestions(items);
+              })
+              .catch(function () {
+                const qLower = normalizeString(q);
+                const fallback = (allArtists || [])
+                  .filter(function (a) { return normalizeString(a.name).includes(qLower); })
+                  .slice(0, 8)
+                  .map(function (a) { return { type: "artist", value: a.name, artistId: a.id }; });
+                renderSuggestions(fallback);
+              });
+          }, 120);
         });
 
-        // Enter pour rediriger vers le premier résultat ou match exact
         searchInput.addEventListener("keydown", function (e) {
           if (e.key === "Enter") {
-            const query = normalizeString(e.target.value);
-            if (!query) return;
-
-            // Chercher un match exact d'abord
-            let match = allArtists.find(function (a) {
-              return normalizeString(a.name) === query;
-            });
-
-            // Sinon chercher le premier qui contient la requête
-            if (!match) {
-              match = allArtists.find(function (a) {
-                return normalizeString(a.name).includes(query);
-              });
-            }
-
-            if (match) {
-              window.location.href = "/artist.html?id=" + match.id;
-            }
-          }
-        });
-
-        // Fermer le dropdown au clic ailleurs
-        document.addEventListener("click", function (e) {
-          if (!e.target.closest(".search-box")) {
-            searchDropdown.classList.remove("active");
+            e.preventDefault();
+            closeDropdown();
+            performSearch(searchInput.value);
+          } else if (e.key === "Escape") {
+            closeDropdown();
           }
         });
       }
 
-      fetch(API_URL)
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".search-box")) closeDropdown();
+      });
+
+      fetch("/api/artists")
         .then(function (res) { return res.json(); })
         .then(function (artists) {
-          const artist = artists.find(function (a) { return a.id == artistId; });
+          allArtists = Array.isArray(artists) ? artists : [];
+          const artist = allArtists.find(function (a) { return String(a.id) === String(artistId); });
+
           if (!artist) {
             alert("Artiste introuvable");
-            window.location.href = "/";
+            window.location.href = "/index.html";
             return;
           }
 
-          // Setup navigation arrows
-          setupArtistNavigation(artists, artistId);
-
-          // Set dynamic background color based on artist
-          const bgGradient = getArtistBackgroundGradient(artist.name);
-          document.documentElement.style.setProperty('--artist-bg', bgGradient);
-
-          // Set accent color for active state
-          const accentHex = extractAccentColorFromArtist(artist.name);
-          const accentRgb = hexToRgb(accentHex);
-          document.documentElement.style.setProperty('--artist-accent', accentHex);
-          document.documentElement.style.setProperty('--artist-accent-rgb', accentRgb);
-
-          // Nom et type
-          document.getElementById("artist-name").textContent = artist.name || "Unknown Artist";
-          const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
-          const typeText = membersCount > 1 ? "Groupe" : "Solo";
-          document.getElementById("artist-type").textContent = typeText + " • " + membersCount + " membre(s)";
-
-          // Images (avatar + poster)
-          const imageUrl = artist.image || "";
-          const nameText = artist.name || "";
-          const imgPoster = document.getElementById("artist-image");
-          if (imgPoster) { imgPoster.src = imageUrl; imgPoster.alt = nameText; }
-          const imgAvatar = document.getElementById("artist-avatar");
-          if (imgAvatar) { imgAvatar.src = imageUrl; imgAvatar.alt = nameText; }
-          const shortnameEl = document.getElementById("artist-shortname");
-          if (shortnameEl) { shortnameEl.textContent = artist.name || "Artiste"; }
-
-          // Chips (année de création, premier album, membres)
-          const chips = document.getElementById("artist-chips");
-          if (chips) {
-            chips.innerHTML = "";
-            const chipData = [
-              { label: "Année", value: artist.creationDate || "N/A" },
-              { label: "Premier album", value: artist.firstAlbum || "Inconnu" },
-              { label: "Membres", value: String(membersCount) }
-            ];
-            chipData.forEach(function (c) {
-              const chip = document.createElement("span");
-              chip.className = "chip";
-              chip.textContent = c.label + ": " + c.value;
-              chips.appendChild(chip);
-            });
-          }
-
-          // Description: from static mapping
-          const desc = document.getElementById("artist-description");
-          if (desc && artist.name) {
-            const staticDesc = artistDescriptions[artist.name];
-            if (staticDesc) {
-              desc.textContent = staticDesc;
-            } else {
-              desc.textContent = artist.name + " est un(e) artiste " + (typeText.toLowerCase()) + ", actif(ve) depuis " + (artist.creationDate || "N/A") + ".";
-            }
-          }
-
-          // Membres
-          const membersList = document.getElementById("members-list");
-          membersList.innerHTML = "";
-          if (Array.isArray(artist.members) && artist.members.length > 0) {
-            artist.members.forEach(function(member) {
-              const li = document.createElement("li");
-              li.textContent = member;
-              membersList.appendChild(li);
-            });
-          } else {
-            membersList.innerHTML = "<li>Aucune information sur les membres</li>";
-          }
-
-          // Concerts (locations + dates depuis relations)
-          const concertsList = document.getElementById("concerts-list");
-          concertsList.innerHTML = "<p>Chargement des concerts...</p>";
-          
-          // Fetch relations pour avoir locations + dates
-          if (artist.relations) {
-            fetch(artist.relations)
-              .then(function(res) { return res.json(); })
-              .then(function(relationsData) {
-                concertsList.innerHTML = "";
-                const datesLocations = relationsData.datesLocations || {};
-                
-                if (Object.keys(datesLocations).length === 0) {
-                  concertsList.innerHTML = "<p>Aucun concert programmé</p>";
-                  return;
-                }
-                
-                Object.keys(datesLocations).forEach(function(location) {
-                  const dates = datesLocations[location];
-                  const concertBlock = document.createElement("div");
-                  concertBlock.className = "concert-block";
-                  
-                  const locationTitle = document.createElement("h4");
-                  locationTitle.textContent = location.replace(/-/g, ", ").replace(/_/g, " ");
-                  concertBlock.appendChild(locationTitle);
-                  
-                  const datesList = document.createElement("ul");
-                  dates.forEach(function(date) {
-                    const dateLi = document.createElement("li");
-                    dateLi.textContent = date;
-                    datesList.appendChild(dateLi);
-                  });
-                  concertBlock.appendChild(datesList);
-                  concertsList.appendChild(concertBlock);
-                });
-
-              
-                const relContainer = document.getElementById("relations-list");
-                if (relContainer) {
-                  relContainer.innerHTML = "";
-                  Object.keys(datesLocations).forEach(function(location) {
-                    const chip = document.createElement("span");
-                    chip.className = "chip";
-                    chip.textContent = location.replace(/-/g, ", ").replace(/_/g, " ");
-                    relContainer.appendChild(chip);
-                  });
-                }
-              })
-              .catch(function(err) {
-                console.error("Erreur chargement relations:", err);
-                concertsList.innerHTML = "<p>Erreur lors du chargement des concerts</p>";
-              });
-          } else {
-            concertsList.innerHTML = "<p>Aucune information sur les concerts</p>";
-          }
+          setupArtistNavigation(allArtists, artistId);
+          setHeader(artist);
+          loadRelations(artist.relations);
         })
-        .catch(function (err) { 
-          console.error("Erreur API:", err);
+        .catch(function () {
           alert("Erreur lors du chargement de l'artiste");
-          window.location.href = "/";
+          window.location.href = "/index.html";
         });
-
-      // Smooth anchor scroll for sidebar
-      document.querySelectorAll('.sidebar-nav .nav-link[href^="#"]').forEach(function(link) {
-        link.addEventListener('click', function(e) {
-          e.preventDefault();
-          const target = document.querySelector(this.getAttribute('href'));
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-          document.querySelectorAll('.sidebar-nav .nav-link').forEach(function(l){ l.classList.remove('active'); });
-          this.classList.add('active');
-        });
-      });
     });
   </script>
 </body>

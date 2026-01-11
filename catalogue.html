@@ -4,16 +4,13 @@
   <meta charset="UTF-8">
   <title data-i18n="pageTitleCatalog">Catalogue – Groupie Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
   <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
-  <!-- NAVBAR STICKY GLOBALE -->
   <header class="top-nav">
     <div class="hero-controls">
-      <!-- LIEN ACCUEIL -->
       <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
-      <!-- LIEN CATALOGUE -->
       <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
 
       <div class="control-surface search-box">
@@ -24,9 +21,11 @@
           type="text"
           data-i18n-placeholder="searchPlaceholder"
           placeholder="recherche"
+          autocomplete="off"
         />
         <div id="search-dropdown" class="search-dropdown"></div>
       </div>
+
       <div class="options">
         <div class="control-surface option-group">
           <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
@@ -41,52 +40,141 @@
     </div>
   </header>
 
-  <!-- CONTENU / CATALOGUE -->
   <main class="content" id="results-page">
     <section>
       <div id="results-title" class="results-title" data-i18n="resultsTitle">Catalogue</div>
+
+      <div class="filters-wrap">
+        <div class="filters-card control-surface">
+          <div class="filters-title">Filtres</div>
+
+          <div class="filters-grid">
+            <div class="filter-block">
+              <div class="filter-label">Année de création</div>
+              <div class="range-row">
+                <input id="creation-min" type="range" min="1950" max="2025" value="1950">
+                <input id="creation-max" type="range" min="1950" max="2025" value="2025">
+              </div>
+              <div class="range-values">
+                <span id="creation-min-val">1950</span>
+                <span>–</span>
+                <span id="creation-max-val">2025</span>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <div class="filter-label">Premier album (année)</div>
+              <div class="range-row">
+                <input id="album-min" type="range" min="1950" max="2025" value="1950">
+                <input id="album-max" type="range" min="1950" max="2025" value="2025">
+              </div>
+              <div class="range-values">
+                <span id="album-min-val">1950</span>
+                <span>–</span>
+                <span id="album-max-val">2025</span>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <div class="filter-label">Nombre de membres</div>
+              <div id="members-filter" class="chips-list"></div>
+            </div>
+
+            <div class="filter-block">
+              <div class="filter-label">Lieux (concerts)</div>
+              <div id="locations-filter" class="chips-list"></div>
+            </div>
+          </div>
+
+          <div class="filters-actions">
+            <button id="reset-filters" class="btn secondary" type="button">Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+
       <div id="results" class="results-grid"></div>
     </section>
   </main>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const searchInput = document.getElementById("search-input");
       const results = document.getElementById("results");
-      const resultsTitle = document.getElementById("results-title");
+      const searchInput = document.getElementById("search-input");
+      const searchDropdown = document.getElementById("search-dropdown");
       const langSelect = document.getElementById("lang-select");
 
+      const creationMin = document.getElementById("creation-min");
+      const creationMax = document.getElementById("creation-max");
+      const creationMinVal = document.getElementById("creation-min-val");
+      const creationMaxVal = document.getElementById("creation-max-val");
+
+      const albumMin = document.getElementById("album-min");
+      const albumMax = document.getElementById("album-max");
+      const albumMinVal = document.getElementById("album-min-val");
+      const albumMaxVal = document.getElementById("album-max-val");
+
+      const membersFilter = document.getElementById("members-filter");
+      const locationsFilter = document.getElementById("locations-filter");
+      const resetBtn = document.getElementById("reset-filters");
+
+      let allArtists = [];
+      let artistsWithLocations = [];
+      let locationByArtistId = new Map();
+
+      let selectedMemberCounts = new Set();
+      let selectedLocations = new Set();
+
+      function getLang() {
+        return (window.I18N && window.I18N.getLang && window.I18N.getLang()) || "fr";
+      }
+
       function t(key, lang) {
-        if (window.I18N && typeof window.I18N.t === "function") {
-          return window.I18N.t(key, lang);
-        }
+        if (window.I18N && typeof window.I18N.t === "function") return window.I18N.t(key, lang);
         return key;
       }
 
-      // Listener pour le changement de langue
-      document.addEventListener('languageChanged', function(e) {
-        const newLang = e.detail.lang;
-        // Recharger les artistes avec la nouvelle langue
-        loadArtists(newLang);
-      });
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function normalizeString(str) {
+        return String(str || "")
+          .toLowerCase()
+          .trim()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function parseAlbumYear(firstAlbum) {
+        const s = String(firstAlbum || "");
+        const m = s.match(/(\d{4})$/);
+        return m ? Number(m[1]) : null;
+      }
+
+      function getMembersCount(a) {
+        if (Array.isArray(a.members)) return a.members.length;
+        if (typeof a.members_count === "number") return a.members_count;
+        return 0;
+      }
+
+      function formatLocation(loc) {
+        return String(loc || "").replace(/-/g, ", ").replace(/_/g, " ");
+      }
 
       function createArtistCard(artist, lang) {
         const card = document.createElement("article");
         card.className = "artist-card";
-
-        if (artist.id != null) {
-          card.dataset.id = artist.id;
-        }
+        if (artist.id != null) card.dataset.id = artist.id;
 
         const cover = document.createElement("div");
         cover.className = "artist-cover";
-
-        if (artist.image) {
-          cover.style.backgroundImage = "url(" + artist.image + ")";
-        } else {
-          const initial = (artist.name || "?").charAt(0).toUpperCase();
-          cover.textContent = initial;
-        }
+        if (artist.image) cover.style.backgroundImage = "url(" + artist.image + ")";
+        else cover.textContent = (artist.name || "?").charAt(0).toUpperCase();
 
         const playBtn = document.createElement("button");
         playBtn.type = "button";
@@ -111,13 +199,7 @@
 
         const pill = document.createElement("span");
         pill.className = "artist-pill";
-
-        let membersCount = 0;
-        if (Array.isArray(artist.members)) {
-          membersCount = artist.members.length;
-        } else if (typeof artist.members_count === "number") {
-          membersCount = artist.members_count;
-        }
+        const membersCount = getMembersCount(artist);
         pill.textContent = membersCount > 1 ? t("groupLabel", lang) : t("soloLabel", lang);
 
         row.appendChild(name);
@@ -133,21 +215,17 @@
 
         if (membersCount) {
           const memberLabel = membersCount > 1
-            ? (window.I18N ? window.I18N.t("membersOther", lang).replace("{count}", membersCount) : membersCount + " membres")
-            : (window.I18N ? window.I18N.t("membersOne", lang) : "1 membre");
+            ? t("membersOther", lang).replace("{count}", membersCount)
+            : t("membersOne", lang);
           parts.push(memberLabel);
         }
 
         meta.textContent = parts.join(" • ");
         info.appendChild(meta);
-
         card.appendChild(info);
 
         card.addEventListener("click", function (e) {
-          if (e.target.closest(".artist-play")) {
-            console.log("Play stub pour", artist.name);
-            return;
-          }
+          if (e.target.closest(".artist-play")) return;
           if (artist.id == null) return;
           window.location.href = "/artist.html?id=" + encodeURIComponent(artist.id);
         });
@@ -155,136 +233,457 @@
         return card;
       }
 
-      function renderResults(artists, lang) {
+      function renderResults(list) {
+        const lang = getLang();
         results.innerHTML = "";
         results.dataset.hasContent = "1";
 
-        if (!artists || artists.length === 0) {
-          results.innerHTML = "<div class='results-empty'>" + t("emptyResults", lang) + "</div>";
+        if (!list || list.length === 0) {
+          results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("emptyResults", lang)) + "</div>";
           return;
         }
 
-        artists.forEach(function (artist) {
-          const card = createArtistCard(artist, lang);
-          results.appendChild(card);
+        const frag = document.createDocumentFragment();
+        list.forEach(function (artist) {
+          frag.appendChild(createArtistCard(artist, lang));
         });
+        results.appendChild(frag);
       }
 
-      function loadArtists(lang) {
-        const currentLang = lang || (window.I18N ? window.I18N.getLang() : "fr");
-
-        fetch("/api/artists")
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            renderResults(data, currentLang);
-          })
-          .catch(function () {
-            results.innerHTML = "<div class='results-empty'>" + t("apiError", currentLang) + "</div>";
-          });
+      function closeDropdown() {
+        searchDropdown.classList.remove("active");
+        searchDropdown.innerHTML = "";
       }
 
-      function performSearch(query) {
-        const lang = (window.I18N && window.I18N.getLang()) || "fr";
+      function renderSuggestions(items) {
+        searchDropdown.innerHTML = "";
 
-        if (!query) {
-          loadArtists(lang);
-          return;
-        }
-
-        fetch("/api/artists?search=" + encodeURIComponent(query))
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            if (data.length === 1 && data[0].id != null) {
-              window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
-              return;
-            }
-            renderResults(data, lang);
-          })
-          .catch(function () {
-            results.innerHTML = "<div class='results-empty'>" + t("apiError", lang) + "</div>";
-          });
-      }
-
-      searchInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          performSearch(searchInput.value.trim());
-        }
-      });
-
-      // ===== NAVBAR SEARCH DROPDOWN =====
-      const searchDropdown = document.getElementById("search-dropdown");
-      let allArtists = [];
-
-      // Charger la liste complète des artistes au démarrage
-      fetch("/api/artists")
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          allArtists = data;
-        })
-        .catch(function (err) { console.error("Erreur chargement artistes:", err); });
-
-      searchInput.addEventListener("input", function (e) {
-        const raw = e.target.value;
-        const query = raw.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-        if (query.length === 0) {
-          searchDropdown.classList.remove("active");
-          return;
-        }
-
-        // Filtrer les artistes (limiter à 8 résultats)
-        const filtered = allArtists
-          .filter(function (a) {
-            return (a.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(query);
-          })
-          .slice(0, 8);
-
-        if (filtered.length === 0) {
-          searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun artiste trouvé</div>";
+        if (!items || items.length === 0) {
+          searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun résultat</div>";
           searchDropdown.classList.add("active");
           return;
         }
 
-        // Créer les items du dropdown
-        searchDropdown.innerHTML = filtered
-          .map(function (artist) {
-            const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
-            const meta = membersCount > 1
-              ? membersCount + " membres"
-              : membersCount === 1 ? "1 membre" : "Solo";
-            
-            return `
-              <div class="search-result-item" onclick="window.location.href = '/artist.html?id=' + ${artist.id}">
-                <img src="${artist.image || ''}" alt="" class="search-result-img" onerror="this.style.backgroundImage='linear-gradient(135deg, #3b1a5a, #2a1248)'">
-                <div class="search-result-info">
-                  <div class="search-result-name">${artist.name}</div>
-                  <div class="search-result-meta">${meta}</div>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+        const frag = document.createDocumentFragment();
 
+        items.slice(0, 8).forEach(function (it) {
+          const row = document.createElement("div");
+          row.className = "search-result-item";
+
+          const info = document.createElement("div");
+          info.className = "search-result-info";
+
+          const name = document.createElement("div");
+          name.className = "search-result-name";
+          name.textContent = it.value || "";
+
+          const meta = document.createElement("div");
+          meta.className = "search-result-meta";
+          meta.textContent = it.type || "";
+
+          info.appendChild(name);
+          info.appendChild(meta);
+          row.appendChild(info);
+
+          row.addEventListener("click", function () {
+            closeDropdown();
+
+            if (it.type === "artist" && it.artistId != null) {
+              window.location.href = "/artist.html?id=" + encodeURIComponent(it.artistId);
+              return;
+            }
+
+            searchInput.value = it.value || "";
+            applySearchAndFilters();
+          });
+
+          frag.appendChild(row);
+        });
+
+        searchDropdown.appendChild(frag);
         searchDropdown.classList.add("active");
-      });
-
-      // Fermer le dropdown au clic ailleurs
-      document.addEventListener("click", function (e) {
-        if (!e.target.closest(".search-box")) {
-          searchDropdown.classList.remove("active");
-        }
-      });
-
-      const initialLang = (window.I18N && window.I18N.getLang()) || "fr";
-      if (window.I18N) {
-        window.I18N.applyTranslations(initialLang);
       }
-      loadArtists(initialLang);
 
-      langSelect.addEventListener("change", function (e) {
-        const newLang = window.I18N ? window.I18N.setLang(e.target.value) : e.target.value;
-        loadArtists(newLang);
-      });
+      function fetchSuggestions(q) {
+        return fetch("/api/suggestions?q=" + encodeURIComponent(q))
+          .then(function (res) {
+            if (!res.ok) throw new Error("no suggestions endpoint");
+            return res.json();
+          });
+      }
+
+      function buildFallbackSuggestions(q) {
+        const qn = normalizeString(q);
+        const out = [];
+        const seen = new Set();
+
+        function push(type, value, artistId) {
+          const key = type + ":" + normalizeString(value);
+          if (seen.has(key)) return;
+          seen.add(key);
+          out.push({ type: type, value: value, artistId: artistId });
+        }
+
+        (allArtists || []).forEach(function (a) {
+          if (!a) return;
+          const name = a.name || "";
+          if (normalizeString(name).includes(qn)) push("artist", name, a.id);
+
+          const members = Array.isArray(a.members) ? a.members : [];
+          members.forEach(function (m) {
+            if (normalizeString(m).includes(qn)) push("member", m, null);
+          });
+
+          const cd = a.creationDate || a.creation_date;
+          if (cd && normalizeString(String(cd)).includes(qn)) push("creationDate", String(cd), null);
+
+          const fa = a.firstAlbum || a.first_album;
+          if (fa && normalizeString(String(fa)).includes(qn)) push("firstAlbum", String(fa), null);
+
+          const locs = locationByArtistId.get(String(a.id)) || [];
+          locs.forEach(function (loc) {
+            const pretty = formatLocation(loc);
+            if (normalizeString(pretty).includes(qn)) push("location", pretty, null);
+          });
+        });
+
+        return out.slice(0, 8);
+      }
+
+      function getSearchQueryFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("search") || "";
+      }
+
+      function gatherFilterState() {
+        let cMin = Number(creationMin.value);
+        let cMax = Number(creationMax.value);
+        if (cMin > cMax) { const tmp = cMin; cMin = cMax; cMax = tmp; }
+
+        let aMin = Number(albumMin.value);
+        let aMax = Number(albumMax.value);
+        if (aMin > aMax) { const tmp2 = aMin; aMin = aMax; aMax = tmp2; }
+
+        return { cMin: cMin, cMax: cMax, aMin: aMin, aMax: aMax };
+      }
+
+      function passesFilters(artist, state, qNorm) {
+        const name = artist.name || "";
+        const members = Array.isArray(artist.members) ? artist.members : [];
+        const creation = Number(artist.creationDate || artist.creation_date || 0);
+        const firstAlbumYear = parseAlbumYear(artist.firstAlbum || artist.first_album);
+        const membersCount = getMembersCount(artist);
+
+        const locs = locationByArtistId.get(String(artist.id)) || [];
+
+        if (creation) {
+          if (creation < state.cMin || creation > state.cMax) return false;
+        } else {
+          return false;
+        }
+
+        if (firstAlbumYear != null) {
+          if (firstAlbumYear < state.aMin || firstAlbumYear > state.aMax) return false;
+        }
+
+        if (selectedMemberCounts.size > 0 && !selectedMemberCounts.has(membersCount)) return false;
+
+        if (selectedLocations.size > 0) {
+          const hasAny = locs.some(function (loc) {
+            return selectedLocations.has(formatLocation(loc));
+          });
+          if (!hasAny) return false;
+        }
+
+        if (qNorm) {
+          const hay = [];
+
+          hay.push(name);
+          members.forEach(function (m) { hay.push(m); });
+
+          const creationStr = creation ? String(creation) : "";
+          if (creationStr) hay.push(creationStr);
+
+          const fa = artist.firstAlbum || artist.first_album;
+          if (fa) hay.push(String(fa));
+
+          locs.forEach(function (loc) {
+            hay.push(formatLocation(loc));
+          });
+
+          const ok = hay.some(function (x) {
+            return normalizeString(x).includes(qNorm);
+          });
+
+          if (!ok) return false;
+        }
+
+        return true;
+      }
+
+      function applySearchAndFilters() {
+        const q = searchInput.value || "";
+        const qNorm = normalizeString(q);
+        const state = gatherFilterState();
+
+        const list = (artistsWithLocations.length ? artistsWithLocations : allArtists).filter(function (a) {
+          return passesFilters(a, state, qNorm);
+        });
+
+        renderResults(list);
+      }
+
+      function setRangeDisplays() {
+        let cMin = Number(creationMin.value);
+        let cMax = Number(creationMax.value);
+        if (cMin > cMax) { const tmp = cMin; cMin = cMax; cMax = tmp; }
+        creationMinVal.textContent = String(cMin);
+        creationMaxVal.textContent = String(cMax);
+
+        let aMin = Number(albumMin.value);
+        let aMax = Number(albumMax.value);
+        if (aMin > aMax) { const tmp2 = aMin; aMin = aMax; aMax = tmp2; }
+        albumMinVal.textContent = String(aMin);
+        albumMaxVal.textContent = String(aMax);
+      }
+
+      function makeToggleChip(label, isActive, onClick) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = label;
+        if (isActive) chip.classList.add("active");
+        chip.addEventListener("click", onClick);
+        return chip;
+      }
+
+      function buildMemberCountFilter() {
+        membersFilter.innerHTML = "";
+        const counts = new Set();
+        (allArtists || []).forEach(function (a) {
+          counts.add(getMembersCount(a));
+        });
+
+        const sorted = Array.from(counts).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+        const frag = document.createDocumentFragment();
+
+        sorted.forEach(function (n) {
+          const active = selectedMemberCounts.has(n);
+          const chip = makeToggleChip(String(n), active, function () {
+            if (selectedMemberCounts.has(n)) selectedMemberCounts.delete(n);
+            else selectedMemberCounts.add(n);
+            buildMemberCountFilter();
+            applySearchAndFilters();
+          });
+          frag.appendChild(chip);
+        });
+
+        membersFilter.appendChild(frag);
+      }
+
+      function buildLocationsFilter() {
+        locationsFilter.innerHTML = "";
+
+        const set = new Set();
+        locationByArtistId.forEach(function (locs) {
+          (locs || []).forEach(function (loc) {
+            const pretty = formatLocation(loc);
+            if (pretty) set.add(pretty);
+          });
+        });
+
+        const sorted = Array.from(set).sort(function (a, b) { return a.localeCompare(b); }).slice(0, 120);
+        const frag = document.createDocumentFragment();
+
+        sorted.forEach(function (loc) {
+          const active = selectedLocations.has(loc);
+          const chip = makeToggleChip(loc, active, function () {
+            if (selectedLocations.has(loc)) selectedLocations.delete(loc);
+            else selectedLocations.add(loc);
+            buildLocationsFilter();
+            applySearchAndFilters();
+          });
+          frag.appendChild(chip);
+        });
+
+        locationsFilter.appendChild(frag);
+      }
+
+      function updateRangesFromData() {
+        let minCreation = 9999;
+        let maxCreation = 0;
+        let minAlbum = 9999;
+        let maxAlbum = 0;
+
+        (allArtists || []).forEach(function (a) {
+          const c = Number(a.creationDate || a.creation_date || 0);
+          if (c) {
+            if (c < minCreation) minCreation = c;
+            if (c > maxCreation) maxCreation = c;
+          }
+
+          const y = parseAlbumYear(a.firstAlbum || a.first_album);
+          if (y != null) {
+            if (y < minAlbum) minAlbum = y;
+            if (y > maxAlbum) maxAlbum = y;
+          }
+        });
+
+        if (!isFinite(minCreation) || minCreation === 9999) minCreation = 1950;
+        if (!maxCreation) maxCreation = 2025;
+
+        if (!isFinite(minAlbum) || minAlbum === 9999) minAlbum = minCreation;
+        if (!maxAlbum) maxAlbum = maxCreation;
+
+        creationMin.min = String(minCreation);
+        creationMin.max = String(maxCreation);
+        creationMax.min = String(minCreation);
+        creationMax.max = String(maxCreation);
+        creationMin.value = String(minCreation);
+        creationMax.value = String(maxCreation);
+
+        albumMin.min = String(minAlbum);
+        albumMin.max = String(maxAlbum);
+        albumMax.min = String(minAlbum);
+        albumMax.max = String(maxAlbum);
+        albumMin.value = String(minAlbum);
+        albumMax.value = String(maxAlbum);
+
+        setRangeDisplays();
+      }
+
+      function loadArtists() {
+        const currentLang = getLang();
+
+        return fetch("/api/artists")
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            allArtists = Array.isArray(data) ? data : [];
+            renderResults(allArtists, currentLang);
+            updateRangesFromData();
+            buildMemberCountFilter();
+            applySearchParamFromUrl();
+          })
+          .catch(function () {
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("apiError", currentLang)) + "</div>";
+          });
+      }
+
+      function applySearchParamFromUrl() {
+        const fromUrl = getSearchQueryFromUrl();
+        if (fromUrl) {
+          searchInput.value = fromUrl;
+        }
+        applySearchAndFilters();
+      }
+
+      function loadLocationsForArtists() {
+        const requests = (allArtists || [])
+          .filter(function (a) { return a && a.relations; })
+          .map(function (a) {
+            return fetch(a.relations)
+              .then(function (res) { return res.json(); })
+              .then(function (rel) {
+                const dl = rel && rel.datesLocations ? rel.datesLocations : {};
+                const keys = Object.keys(dl || {});
+                locationByArtistId.set(String(a.id), keys);
+              })
+              .catch(function () {
+                locationByArtistId.set(String(a.id), []);
+              });
+          });
+
+        return Promise.all(requests).then(function () {
+          artistsWithLocations = allArtists.slice();
+          buildLocationsFilter();
+          applySearchAndFilters();
+        });
+      }
+
+      function resetFilters() {
+        selectedMemberCounts = new Set();
+        selectedLocations = new Set();
+        updateRangesFromData();
+        buildMemberCountFilter();
+        buildLocationsFilter();
+        applySearchAndFilters();
+      }
+
+      function setupHandlers() {
+        function onRangeInput() {
+          setRangeDisplays();
+          applySearchAndFilters();
+        }
+
+        creationMin.addEventListener("input", onRangeInput);
+        creationMax.addEventListener("input", onRangeInput);
+        albumMin.addEventListener("input", onRangeInput);
+        albumMax.addEventListener("input", onRangeInput);
+
+        resetBtn.addEventListener("click", function () {
+          resetFilters();
+        });
+
+        let debounceTimer = null;
+
+        searchInput.addEventListener("input", function (e) {
+          const q = (e.target.value || "").trim();
+
+          if (debounceTimer) clearTimeout(debounceTimer);
+
+          if (!q) {
+            closeDropdown();
+            applySearchAndFilters();
+            return;
+          }
+
+          debounceTimer = setTimeout(function () {
+            fetchSuggestions(q)
+              .then(function (items) {
+                renderSuggestions(items);
+              })
+              .catch(function () {
+                const fallback = buildFallbackSuggestions(q);
+                renderSuggestions(fallback);
+              });
+
+            applySearchAndFilters();
+          }, 120);
+        });
+
+        searchInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            closeDropdown();
+            applySearchAndFilters();
+          } else if (e.key === "Escape") {
+            closeDropdown();
+          }
+        });
+
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest(".search-box")) closeDropdown();
+        });
+
+        langSelect.addEventListener("change", function (e) {
+          const newLang = window.I18N ? window.I18N.setLang(e.target.value) : e.target.value;
+          loadArtists(newLang);
+        });
+
+        document.addEventListener("languageChanged", function (e) {
+          loadArtists(e.detail.lang);
+        });
+      }
+
+      const initialLang = getLang();
+      if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(initialLang);
+
+      setupHandlers();
+
+      loadArtists()
+        .then(function () {
+          return loadLocationsForArtists();
+        });
     });
   </script>
 </body>

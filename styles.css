@@ -8,15 +8,13 @@
   --border: rgba(255, 255, 255, 0.08);
   --accent: #8b5cf6;
 
-  /* navbar iOS glass (sans blur) */
   --nav-bg: rgba(255, 255, 255, 0.72);
   --nav-border: rgba(0, 0, 0, 0.12);
   --nav-highlight: rgba(255, 255, 255, 0.65);
   --nav-shadow: rgba(0, 0, 0, 0.06);
-  --nav-height: 60px; /* utile si tu veux ajuster facilement */
+  --nav-height: 60px;
 }
 
-/* RESET SIMPLE */
 *,
 *::before,
 *::after {
@@ -38,19 +36,12 @@ body {
   background: transparent;
   color: var(--text);
   overflow-x: hidden;
-  
-  /* Assurer que le body ne crée pas d'espace au-dessus de la navbar */
   padding-top: 0;
 }
 
-/* quand on est sur la page détail, on peut plus tard changer le fond si tu veux */
 body.detail-open {
   background: transparent;
 }
-
-/* =========================
-   NAVBAR (iOS glass, ZERO blur)
-   ========================= */
 
 .top-nav {
   position: sticky;
@@ -61,28 +52,17 @@ body.detail-open {
   display: flex;
   align-items: center;
   padding: 0 1.5rem;
-  
-  /* Effet glass violet translucide pour voir l'image derrière */
   background: rgba(12, 8, 28, 0.65);
   backdrop-filter: blur(10px) saturate(180%);
   -webkit-backdrop-filter: blur(10px) saturate(180%);
-  
-  /* Bordure subtile violette pour la démarcation */
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  
-  /* Toujours au-dessus du contenu */
   z-index: 9999;
-  
-  /* Transition douce */
-  transition: background 0.3s ease, backdrop-filter 0.3s ease;
 }
 
-/* Améliorer la lisibilité du texte dans la navbar glass violette */
 .top-nav * {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
-/* Contenu interne navbar */
 .hero-controls {
   max-width: 1100px;
   margin: 0 auto;
@@ -93,12 +73,10 @@ body.detail-open {
   gap: 24px;
 }
 
-/* Scroll offset for catalogue anchor to account for sticky navbar */
 #catalogue {
   scroll-margin-top: 120px;
 }
 
-/* Lien Accueil dans la navbar */
 .nav-home-link {
   color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
@@ -108,7 +86,6 @@ body.detail-open {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  transition: all 0.2s ease;
   white-space: nowrap;
 }
 
@@ -118,7 +95,6 @@ body.detail-open {
   border-color: rgba(255, 255, 255, 0.20);
 }
 
-/* pill surfaces */
 .control-surface {
   background: var(--card);
   border-radius: 999px;
@@ -126,7 +102,6 @@ body.detail-open {
 }
 
 .search-box {
-  /* Limiter la largeur sur desktop pour ne pas occuper tout l'espace */
   flex: 0 1 480px;
   max-width: 480px;
   width: min(100%, 480px);
@@ -164,7 +139,6 @@ body.detail-open {
   padding: 10px 12px;
   cursor: pointer;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  transition: background 0.2s ease;
 }
 
 .search-result-item:hover {
@@ -260,120 +234,61 @@ body.detail-open {
   cursor: pointer;
 }
 
-/* =========================
-   HERO (image sous navbar + rognage propre)
-   ========================= */
-
-/*
-STRUCTURE DU HERO (OVERLAP AVEC NAVBAR) :
-- La navbar est fixed et transparente (glass effect)
-- L'image du hero passe DERRIÈRE la navbar (pas de margin-top)
-- Le hero commence à y=0 pour que l'image soit visible à travers la navbar
-- Padding-top sur le contenu du hero pour que le texte ne soit pas caché
-- object-position: top center pour rogner le bas plutôt que le haut
-*/
 .hero {
-  /* Commencer en haut de la page (derrière navbar) */
   margin-top: 0;
   padding: 0;
-  
-  /* Hauteur contrôlée - remplit presque tout l'écran */
   height: 95vh;
   min-height: 700px;
-  
-  /* Empêcher tout débordement de l'image */
   overflow: hidden;
-  
-  /* Position relative pour le contexte de stacking */
   position: relative;
-  
-  /* Fond de secours (même couleur que le gradient global) */
   background: transparent;
-  
-  /* Largeur complète sans marges */
   width: 100%;
 }
 
-/* Image du hero : remplissage parfait sans marges */
 .hero-img {
-  /* Occuper 100% du conteneur hero sans marges */
   width: 100%;
   height: 100%;
-  
-  /* Rogner proprement sans déformation ni marges sur les côtés */
   object-fit: cover;
-  
-  /* Cropper le haut de l'image pour centrer le titre visuellement */
   object-position: center 68%;
-  
-  /* Éliminer l'espace inline */
   display: block;
-  
-  /* Position absolue pour passer derrière le padding-top */
   position: absolute;
   top: 0;
   left: 0;
-  
-  /* Performances */
   pointer-events: none;
-  
-  /* Empêcher la sélection */
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Contenu du hero : texte/boutons décalés sous la navbar */
 .hero-content {
-  /* Position relative pour être au-dessus de l'image */
   position: relative;
   z-index: 1;
-  
-  /* Décaler vers le bas pour ne pas être caché par la navbar */
   padding-top: var(--nav-height);
-  
-  /* Centrer horizontalement */
   max-width: 1200px;
   margin: 0 auto;
   padding-left: 60px;
   padding-right: 60px;
-  
-  /* Permettre au contenu d'être interactive */
   pointer-events: auto;
-  
-  /* Couleur du texte pour contraste */
   color: #fff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Masque bas du hero pour couper le bas de l'image sans la déplacer */
 .hero::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 48px; /* ajustement fin du crop bas */
+  height: 48px;
   background: var(--bg);
   pointer-events: none;
-  z-index: 0; /* sous le contenu, au-dessus de l'image */
+  z-index: 0;
 }
 
-/* =========================
-   CONTENU PRINCIPAL
-   ========================= */
-
-/*
-Le point clé pour éviter ton problème :
-- on NE met PAS margin-top: 60px (ça décalait et cassait le rendu)
-- le contenu arrive après le hero, naturellement
-*/
 .content {
   margin-top: 0;
   padding: 32px 60px 60px;
   background: transparent;
 }
-
-/* ...existing content styles... */
 
 .results-title {
   font-size: 14px;
@@ -383,10 +298,6 @@ Le point clé pour éviter ton problème :
   color: var(--muted);
 }
 
-/* =========================
-   GRILLE D'ARTISTES
-   ========================= */
-
 .results-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -394,7 +305,6 @@ Le point clé pour éviter ton problème :
   margin-top: 24px;
 }
 
-/* CARTE ARTISTE – style "card" Spotify */
 .artist-card {
   background: rgba(42, 26, 72, 0.4);
   border-radius: 16px;
@@ -404,15 +314,13 @@ Le point clé pour éviter ton problème :
   flex-direction: column;
   gap: 0;
   cursor: pointer;
-  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   overflow: hidden;
 }
 
 .artist-card:hover {
-  transform: translateY(-12px);
-  box-shadow: 0 24px 48px rgba(139, 92, 246, 0.25);
-  border-color: rgba(139, 92, 246, 0.4);
+  box-shadow: 0 16px 44px rgba(139, 92, 246, 0.20);
+  border-color: rgba(139, 92, 246, 0.35);
   background: rgba(59, 26, 90, 0.5);
 }
 
@@ -434,8 +342,6 @@ Le point clé pour éviter ton problème :
   font-weight: 700;
   color: #ffffff;
   overflow: hidden;
-  transform: scale(1);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
   background-size: cover;
   background-position: center;
@@ -447,12 +353,6 @@ Le point clé pour éviter ton problème :
   inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.4) 100%);
   opacity: 0;
-  transition: opacity 0.18s ease;
-}
-
-.artist-card:hover .artist-cover {
-  transform: scale(1.06);
-  box-shadow: 0 26px 60px rgba(15, 23, 42, 0.4);
 }
 
 .artist-card:hover .artist-cover::before {
@@ -475,19 +375,13 @@ Le point clé pour éviter ton problème :
   color: #111111;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  opacity: 0;
-  transform: translateY(6px) scale(0.9);
-  transition: opacity 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-}
-
-.artist-card:hover .artist-play {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: none;
 }
 
 .artist-play:hover {
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
   background: rgba(255, 255, 255, 1);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
 }
 
 .artist-play--disabled {
@@ -536,7 +430,123 @@ Le point clé pour éviter ton problème :
   color: var(--muted);
 }
 
-/* ───────── MODALE LOGIN ───────── */
+.filters-wrap {
+  margin: 10px 0 22px;
+}
+
+.filters-card {
+  border-radius: 18px;
+  padding: 16px 16px;
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.filters-title {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 2px 0 14px;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-block {
+  border-radius: 14px;
+  padding: 12px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.range-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.range-values {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.filters-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: rgba(0, 0, 0, 0);
+  color: white;
+}
+
+.btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  cursor: pointer;
+}
+
+.chip.active {
+  background: rgba(139, 92, 246, 0.22);
+  border-color: rgba(139, 92, 246, 0.55);
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -573,6 +583,7 @@ Le point clé pour éviter ton problème :
   background: transparent;
   font-size: 18px;
   cursor: pointer;
+  color: var(--text);
 }
 
 .modal-label {
@@ -605,17 +616,10 @@ Le point clé pour éviter ton problème :
   color: white;
 }
 
-.modal-hint {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 6px;
-}
-
 .hidden {
   display: none;
 }
 
-/* ───────── RESPONSIVE ───────── */
 @media (max-width: 900px) {
   .hero-controls {
     padding: 0 18px;
@@ -623,7 +627,6 @@ Le point clé pour éviter ton problème :
     align-items: stretch;
   }
 
-  /* Barre de recherche en pleine largeur sur mobile */
   .search-box {
     flex: 1 1 100%;
     width: 100%;
@@ -635,9 +638,6 @@ Le point clé pour éviter ton problème :
   }
 }
 
-/* =========================
-   PAGE DÉTAIL ARTISTE
-   ========================= */
 .artist-detail {
   padding: 32px 60px 60px;
   background: transparent;
@@ -732,11 +732,6 @@ body.detail-open #results-page {
   }
 }
 
-/* ═══════════════════════════════════════════
-   RESPONSIVE NAVBAR (MOBILE/TABLET)
-   ═══════════════════════════════════════════ */
-
-/* Tablette : réduire espaces et tailles */
 @media (max-width: 900px) {
   .hero-controls {
     padding: 0 20px;
@@ -755,7 +750,6 @@ body.detail-open #results-page {
   }
 }
 
-/* Mobile : adaptation compacte sans menu burger */
 @media (max-width: 768px) {
   .top-nav {
     height: auto;
@@ -770,7 +764,6 @@ body.detail-open #results-page {
     justify-content: center;
   }
 
-  /* Première ligne : liens et sélecteur langue */
   .nav-home-link {
     font-size: 11px;
     padding: 5px 10px;
@@ -797,7 +790,6 @@ body.detail-open #results-page {
     font-size: 11px;
   }
 
-  /* Deuxième ligne : barre de recherche pleine largeur */
   .search-box {
     order: 10;
     flex: 1 1 100%;
@@ -815,7 +807,6 @@ body.detail-open #results-page {
   }
 }
 
-/* Très petit écran : optimisation extrême */
 @media (max-width: 480px) {
   .top-nav {
     padding: 6px 8px;
@@ -845,18 +836,12 @@ body.detail-open #results-page {
   }
 }
 
-/* ═══════════════════════════════════════════
-   OVERRIDE GLOBAL BACKGROUND (FIX FOND BLANC)
-   ═══════════════════════════════════════════ */
 html,
 body {
   background: radial-gradient(1200px 800px at 30% 15%, #3b1a5a 0%, #2a1248 45%, #1b0b2e 100%) !important;
   background-attachment: fixed !important;
 }
 
-/* ═══════════════════════════════════════════
-   PATCH GLOBAL - DÉSACTIVER TOUTES LES ANIMATIONS/TRANSITIONS
-   ═══════════════════════════════════════════ */
 * {
   transition: none !important;
   animation: none !important;
@@ -868,12 +853,10 @@ body {
   animation: none !important;
 }
 
-/* Désactiver le smooth scroll */
 html {
   scroll-behavior: auto !important;
 }
 
-/* Désactiver les animations sur les pseudo-éléments */
 *:hover {
   transition: none !important;
 }

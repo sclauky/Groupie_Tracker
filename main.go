@@ -52,8 +52,6 @@ func filterArtists(artists []Artist, query string) []Artist {
 func main() {
 	mux := http.NewServeMux()
 
-	// ========== ROUTES API ==========
-	// Toutes les routes API sous /api/* pour éviter conflit avec fichiers statiques
 	mux.HandleFunc("/api/artists", func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query().Get("search")
 
@@ -72,38 +70,34 @@ func main() {
 		}
 	})
 
-	// ========== FICHIERS STATIQUES ==========
-	// Serveur de fichiers statiques depuis la racine du projet
 	fs := http.FileServer(http.Dir("."))
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		// Route principale : servir index.html
-		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+		path := r.URL.Path
+
+		if path == "/" || path == "/index.html" {
 			http.ServeFile(w, r, "index.html")
 			return
 		}
 
-		// Route artist : servir artist.html
-		if r.URL.Path == "/artist" || r.URL.Path == "/artist.html" {
+		if path == "/catalogue.html" {
+			http.ServeFile(w, r, "catalogue.html")
+			return
+		}
+
+		if path == "/artist.html" {
 			http.ServeFile(w, r, "artist.html")
 			return
 		}
 
-		// Éviter de servir les fichiers Go et git
-		if strings.HasSuffix(r.URL.Path, ".go") || strings.Contains(r.URL.Path, ".git") {
+		if strings.HasSuffix(path, ".go") || strings.Contains(path, ".git") {
 			http.NotFound(w, r)
 			return
 		}
 
-		// Servir tous les autres fichiers statiques (CSS, JS, images, etc.)
 		fs.ServeHTTP(w, r)
 	})
 
-	log.Println("========================================")
-	log.Println("Serveur Groupie Tracker démarré")
-	log.Println("URL: http://localhost:8080")
-	log.Println("API: http://localhost:8080/api/artists")
-	log.Println("Fichiers statiques servis depuis: .")
-	log.Println("========================================")
+	log.Println("Server started: http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
