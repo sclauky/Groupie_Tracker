@@ -5,21 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="pageTitleHome">Groupie Tracker</title>
 
-  <!-- Chemins statiques pour serveur Go -->
   <link rel="stylesheet" href="/styles.css" />
   <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
 
-  <!-- NAVBAR FIXE (vitre iOS sans flou) -->
   <header class="top-nav">
     <div class="hero-controls">
-      <!-- LIEN ACCUEIL -->
       <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
-      <!-- LIEN CATALOGUE -->
       <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
 
-      <!-- BARRE DE RECHERCHE -->
       <div class="control-surface search-box">
         <span class="search-icon">🔍</span>
         <input
@@ -28,11 +23,11 @@
           type="text"
           data-i18n-placeholder="searchPlaceholder"
           placeholder="recherche"
+          autocomplete="off"
         />
         <div id="search-dropdown" class="search-dropdown"></div>
       </div>
 
-      <!-- OPTIONS DROITE -->
       <div class="options">
         <div class="control-surface option-group">
           <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
@@ -44,11 +39,9 @@
           </select>
         </div>
       </div>
-
     </div>
   </header>
 
-  <!-- HERO (image sous navbar, pleine hauteur écran) -->
   <section class="hero">
     <img
       src="/assets/img/newheader.png"
@@ -56,21 +49,16 @@
       class="hero-img"
       draggable="false"
     />
-    <!-- Contenu du hero (titre, boutons, etc.) - décalé sous la navbar -->
-    <div class="hero-content">
-      <!-- Ajouter du contenu ici si besoin -->
-    </div>
+    <div class="hero-content"></div>
   </section>
 
-  <!-- CONTENU / RÉSULTATS (masqué sur l'accueil) -->
-  <main class="content" id="results-page" style="display:none">
+  <main class="content" id="results-page">
     <section>
       <div id="results-title" class="results-title" data-i18n="resultsTitle">Catalogue</div>
       <div id="results" class="results-grid"></div>
     </section>
   </main>
 
-  <!-- MODALE DE CONNEXION -->
   <div id="login-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
@@ -78,89 +66,68 @@
         <button id="login-close" class="modal-close" type="button">✕</button>
       </div>
       <form id="login-form">
-        <label
-          id="login-email-label"
-          class="modal-label"
-          for="login-email"
-          data-i18n="loginEmail"
-        >
-          adresse mail
-        </label>
+        <label id="login-email-label" class="modal-label" for="login-email" data-i18n="loginEmail">adresse mail</label>
         <input id="login-email" class="modal-input" type="email" required />
 
-        <label
-          id="login-password-label"
-          class="modal-label"
-          for="login-password"
-          data-i18n="loginPassword"
-        >
-          mot de passe
-        </label>
+        <label id="login-password-label" class="modal-label" for="login-password" data-i18n="loginPassword">mot de passe</label>
         <input id="login-password" class="modal-input" type="password" required />
 
-        <button
-          id="login-submit"
-          class="modal-submit"
-          type="submit"
-          data-i18n="loginSubmit"
-        >
-          se connecter
-        </button>
-        <div id="login-hint" class="modal-hint" data-i18n="loginHint">
-          cette partie a besoin d’un backend pour fonctionner vraiment.
-        </div>
+        <button id="login-submit" class="modal-submit" type="submit" data-i18n="loginSubmit">se connecter</button>
       </form>
     </div>
   </div>
-  
+
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const searchInput = document.getElementById("search-input");
+      const searchDropdown = document.getElementById("search-dropdown");
+
+      const resultsPage = document.getElementById("results-page");
       const results = document.getElementById("results");
-      const resultsTitle = document.getElementById("results-title");
       const langSelect = document.getElementById("lang-select");
+
       const accountBtn = document.getElementById("account-btn");
       const loginBackdrop = document.getElementById("login-backdrop");
       const loginClose = document.getElementById("login-close");
       const loginForm = document.getElementById("login-form");
-      const loginEmailLabel = document.getElementById("login-email-label");
-      const loginPasswordLabel = document.getElementById("login-password-label");
-      const loginSubmit = document.getElementById("login-submit");
-      const loginHint = document.getElementById("login-hint");
+
+      function getLang() {
+        return (window.I18N && window.I18N.getLang && window.I18N.getLang()) || "fr";
+      }
 
       function t(key, lang) {
-        if (window.I18N && typeof window.I18N.t === "function") {
-          return window.I18N.t(key, lang);
-        }
+        if (window.I18N && typeof window.I18N.t === "function") return window.I18N.t(key, lang);
         return key;
       }
 
-      // Listener pour le changement de langue
-      document.addEventListener('languageChanged', function(e) {
-        const newLang = e.detail.lang;
-        // Si des résultats sont affichés, les recharger avec la nouvelle langue
-        if (results && results.dataset.hasContent === "1") {
-          loadArtists(newLang);
-        }
-      });
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function showResultsPage() {
+        if (resultsPage) resultsPage.style.display = "block";
+      }
+
+      function closeDropdown() {
+        searchDropdown.classList.remove("active");
+        searchDropdown.innerHTML = "";
+      }
 
       function createArtistCard(artist, lang) {
         const card = document.createElement("article");
         card.className = "artist-card";
 
-        if (artist.id != null) {
-          card.dataset.id = artist.id;
-        }
+        if (artist.id != null) card.dataset.id = artist.id;
 
         const cover = document.createElement("div");
         cover.className = "artist-cover";
-
-        if (artist.image) {
-          cover.style.backgroundImage = "url(" + artist.image + ")";
-        } else {
-          const initial = (artist.name || "?").charAt(0).toUpperCase();
-          cover.textContent = initial;
-        }
+        if (artist.image) cover.style.backgroundImage = "url(" + artist.image + ")";
+        else cover.textContent = (artist.name || "?").charAt(0).toUpperCase();
 
         const playBtn = document.createElement("button");
         playBtn.type = "button";
@@ -187,11 +154,7 @@
         pill.className = "artist-pill";
 
         let membersCount = 0;
-        if (Array.isArray(artist.members)) {
-          membersCount = artist.members.length;
-        } else if (typeof artist.members_count === "number") {
-          membersCount = artist.members_count;
-        }
+        if (Array.isArray(artist.members)) membersCount = artist.members.length;
         pill.textContent = membersCount > 1 ? t("groupLabel", lang) : t("soloLabel", lang);
 
         row.appendChild(name);
@@ -201,7 +164,7 @@
         const meta = document.createElement("div");
         meta.className = "artist-meta";
 
-        const year = artist.creationDate || artist.creation_date || "";
+        const year = artist.creationDate || "";
         const parts = [];
         if (year) parts.push(year);
 
@@ -218,10 +181,7 @@
         card.appendChild(info);
 
         card.addEventListener("click", function (e) {
-          if (e.target.closest(".artist-play")) {
-            console.log("Play stub pour", artist.name);
-            return;
-          }
+          if (e.target.closest(".artist-play")) return;
           if (artist.id == null) return;
           window.location.href = "/artist.html?id=" + encodeURIComponent(artist.id);
         });
@@ -230,129 +190,168 @@
       }
 
       function renderResults(artists, lang) {
+        showResultsPage();
         results.innerHTML = "";
         results.dataset.hasContent = "1";
 
         if (!artists || artists.length === 0) {
-          results.innerHTML = "<div class='results-empty'>" + t("emptyResults", lang) + "</div>";
+          results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("emptyResults", lang)) + "</div>";
           return;
         }
 
+        const frag = document.createDocumentFragment();
         artists.forEach(function (artist) {
-          const card = createArtistCard(artist, lang);
-          results.appendChild(card);
+          frag.appendChild(createArtistCard(artist, lang));
         });
+        results.appendChild(frag);
       }
 
       function loadArtists(lang) {
-        const currentLang = lang || (window.I18N ? window.I18N.getLang() : "fr");
-
+        const currentLang = lang || getLang();
         fetch("/api/artists")
           .then(function (res) { return res.json(); })
-          .then(function (data) {
-            renderResults(data, currentLang);
-          })
+          .then(function (data) { renderResults(data, currentLang); })
           .catch(function () {
-            results.innerHTML = "<div class='results-empty'>" + t("apiError", currentLang) + "</div>";
+            showResultsPage();
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("apiError", currentLang)) + "</div>";
           });
       }
 
       function performSearch(query) {
-        const lang = (window.I18N && window.I18N.getLang()) || "fr";
+        const lang = getLang();
+        const q = (query || "").trim();
 
-        if (!query) {
+        if (!q) {
           loadArtists(lang);
           return;
         }
 
-        fetch("/api/artists?search=" + encodeURIComponent(query))
+        fetch("/api/artists?search=" + encodeURIComponent(q))
           .then(function (res) { return res.json(); })
           .then(function (data) {
-            if (data.length === 1 && data[0].id != null) {
+            if (Array.isArray(data) && data.length === 1 && data[0].id != null) {
               window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
               return;
             }
             renderResults(data, lang);
           })
           .catch(function () {
-            results.innerHTML = "<div class='results-empty'>" + t("apiError", lang) + "</div>";
+            showResultsPage();
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("apiError", lang)) + "</div>";
           });
       }
 
-      searchInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          performSearch(searchInput.value.trim());
-        }
-      });
-
-      // ===== NAVBAR SEARCH DROPDOWN =====
-      const searchDropdown = document.getElementById("search-dropdown");
-      let allArtists = [];
-
-      // Charger la liste complète des artistes au démarrage
-      fetch("/api/artists")
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          allArtists = data;
-        })
-        .catch(function (err) { console.error("Erreur chargement artistes:", err); });
-
-      searchInput.addEventListener("input", function (e) {
-        const query = e.target.value.trim().toLowerCase();
-
-        if (query.length === 0) {
-          searchDropdown.classList.remove("active");
-          return;
-        }
-
-        // Filtrer les artistes (limiter à 8 résultats)
-        const filtered = allArtists
-          .filter(function (a) {
-            return a.name.toLowerCase().includes(query);
-          })
-          .slice(0, 8);
-
-        if (filtered.length === 0) {
-          searchDropdown.innerHTML = "<div style='padding: 12px; color: var(--muted); text-align: center; font-size: 12px;'>Aucun artiste trouvé</div>";
+      function renderSuggestions(items) {
+        if (!items || items.length === 0) {
+          searchDropdown.innerHTML =
+            "<div style='padding:12px;color:var(--muted);text-align:center;font-size:12px;'>Aucun résultat</div>";
           searchDropdown.classList.add("active");
           return;
         }
 
-        // Créer les items du dropdown
-        searchDropdown.innerHTML = filtered
-          .map(function (artist) {
-            const membersCount = Array.isArray(artist.members) ? artist.members.length : 0;
-            const meta = membersCount > 1
-              ? membersCount + " membres"
-              : membersCount === 1 ? "1 membre" : "Solo";
-            
-            return `
-              <div class="search-result-item" onclick="window.location.href = '/artist.html?id=' + ${artist.id}">
-                <img src="${artist.image || ''}" alt="" class="search-result-img" onerror="this.style.backgroundImage='linear-gradient(135deg, #3b1a5a, #2a1248)'">
-                <div class="search-result-info">
-                  <div class="search-result-name">${artist.name}</div>
-                  <div class="search-result-meta">${meta}</div>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+        searchDropdown.innerHTML = "";
+        const frag = document.createDocumentFragment();
 
+        items.slice(0, 8).forEach(function (it) {
+          const row = document.createElement("div");
+          row.className = "search-result-item";
+
+          const info = document.createElement("div");
+          info.className = "search-result-info";
+
+          const name = document.createElement("div");
+          name.className = "search-result-name";
+          name.textContent = it.value || "";
+
+          const meta = document.createElement("div");
+          meta.className = "search-result-meta";
+          meta.textContent = it.type || "";
+
+          info.appendChild(name);
+          info.appendChild(meta);
+          row.appendChild(info);
+
+          row.addEventListener("click", function () {
+            closeDropdown();
+
+            if (it.type === "artist" && it.artistId != null) {
+              window.location.href = "/artist.html?id=" + encodeURIComponent(it.artistId);
+              return;
+            }
+
+            searchInput.value = it.value || "";
+            performSearch(searchInput.value);
+          });
+
+          frag.appendChild(row);
+        });
+
+        searchDropdown.appendChild(frag);
         searchDropdown.classList.add("active");
+      }
+
+      function fetchSuggestions(q) {
+        return fetch("/api/suggestions?q=" + encodeURIComponent(q))
+          .then(function (res) {
+            if (!res.ok) throw new Error("no suggestions endpoint");
+            return res.json();
+          });
+      }
+
+      let debounceTimer = null;
+
+      searchInput.addEventListener("input", function (e) {
+        const q = e.target.value.trim();
+        if (debounceTimer) clearTimeout(debounceTimer);
+
+        if (!q) {
+          closeDropdown();
+          return;
+        }
+
+        debounceTimer = setTimeout(function () {
+          fetchSuggestions(q)
+            .then(function (items) {
+              renderSuggestions(items);
+            })
+            .catch(function () {
+              fetch("/api/artists")
+                .then(function (res) { return res.json(); })
+                .then(function (artists) {
+                  const qLower = q.toLowerCase();
+                  const fallback = (artists || [])
+                    .filter(function (a) { return (a.name || "").toLowerCase().includes(qLower); })
+                    .slice(0, 8)
+                    .map(function (a) { return { type: "artist", value: a.name, artistId: a.id }; });
+                  renderSuggestions(fallback);
+                })
+                .catch(function () { closeDropdown(); });
+            });
+        }, 120);
       });
 
-      // Fermer le dropdown au clic ailleurs
-      document.addEventListener("click", function (e) {
-        if (!e.target.closest(".search-box")) {
-          searchDropdown.classList.remove("active");
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          closeDropdown();
+          performSearch(searchInput.value);
+        } else if (e.key === "Escape") {
+          closeDropdown();
         }
       });
 
-      const initialLang = (window.I18N && window.I18N.getLang()) || "fr";
-      if (window.I18N) {
-        window.I18N.applyTranslations(initialLang);
-      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".search-box")) closeDropdown();
+      });
+
+      const initialLang = getLang();
+      if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(initialLang);
       loadArtists(initialLang);
+
+      document.addEventListener("languageChanged", function (e) {
+        const newLang = e.detail.lang;
+        if (results && results.dataset.hasContent === "1") loadArtists(newLang);
+      });
 
       langSelect.addEventListener("change", function (e) {
         const newLang = window.I18N ? window.I18N.setLang(e.target.value) : e.target.value;
@@ -378,28 +377,9 @@
 
       loginForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        const email = document.getElementById("login-email").value.trim();
-        const password = document.getElementById("login-password").value;
-
-        fetch("/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email, password: password })
-        })
-        .then(function (res) {
-          if (!res.ok) throw new Error("login failed");
-          return res.json();
-        })
-        .then(function () {
-          loginBackdrop.classList.add("hidden");
-          loginBackdrop.style.display = "none";
-        })
-        .catch(function () {
-          alert(t("backendAlert", (window.I18N && window.I18N.getLang()) || "fr"));
-        });
+        alert("Login non disponible (backend requis).");
       });
     });
   </script>
-
 </body>
 </html>
