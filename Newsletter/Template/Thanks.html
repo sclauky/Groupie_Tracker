@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Merci de t'avoir abonnés à la Newsletter</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <main class="card">
+    <h1>Merci !</h1>
+    <p>Nous avons bien enregistré <strong>{{.Email}}</strong> pour les artistes :</p>
+    <ul>
+      {{range .Artists}}<li>{{.}}</li>{{end}}
+    </ul>
+    <p>Tu recevras bientôt les nouveautés de tes artistes préférés.</p>
+    <a href="/subscribe" class="muted">Retour</a>
+  </main>
+</body>
+</html>

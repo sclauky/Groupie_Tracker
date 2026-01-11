@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>S'abonner à la Newsletter</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <main class="card">
+    <h1>Abonne-toi à la newsletter</h1>
+    <p>Choisis tes artistes préférer pour recevoir leurs nouveautés.</p>
+
+    <form id="subscribeForm" method="POST" action="/subscribe" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required placeholder="ton@exemple.com">
+
+      <fieldset>
+        <legend>Artistes</legend>
+        <div class="artists">
+          {{range .Artists}}
+            <label class="artist">
+              <input type="checkbox" name="artist" value="{{.}}">
+              <span>{{.}}</span>
+            </label>
+          {{end}}
+        </div>
+        <p id="counter" class="muted">0 / 5 sélectionnés</p>
+      </fieldset>
+
+      <button id="submitBtn" type="submit" disabled>S'abonner</button>
+    </form>
+  </main>
+
+  <script>
+    (function(){
+      const checkboxes = Array.from(document.querySelectorAll('input[name="artist"]'));
+      const counter = document.getElementById('counter');
+      const submitBtn = document.getElementById('submitBtn');
+
+      function update() {
+        const selected = checkboxes.filter(c => c.checked).length;
+        counter.textContent = selected + " / 5 sélectionnés";
+        submitBtn.disabled = selected !== 5;
+      }
+
+      checkboxes.forEach(cb => cb.addEventListener('change', update));
+
+      // defense côté client: empêcher submit si !=5
+      document.getElementById('subscribeForm').addEventListener('submit', function(e){
+        const selected = checkboxes.filter(c => c.checked).length;
+        if (selected !== 5) {
+          e.preventDefault();
+          alert('Veuillez sélectionner exactement 5 artistes.');
+        }
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
+
