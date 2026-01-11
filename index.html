@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="pageTitleHome">Groupie Tracker</title>
+  <title>Groupie Tracker</title>
 
   <link rel="stylesheet" href="/styles.css" />
-  <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
 
   <header class="top-nav">
     <div class="hero-controls">
-      <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
-      <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
+      <a href="/index.html" class="nav-home-link">Accueil</a>
+      <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
 
       <div class="control-surface search-box">
         <span class="search-icon">🔍</span>
@@ -21,7 +20,6 @@
           id="search-input"
           class="search-input"
           type="text"
-          data-i18n-placeholder="searchPlaceholder"
           placeholder="recherche"
           autocomplete="off"
         />
@@ -30,13 +28,7 @@
 
       <div class="options">
         <div class="control-surface option-group">
-          <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
-          <span>🌐</span>
-          <select id="lang-select" class="lang-select" title="Langue du site">
-            <option value="fr">FR</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-          </select>
+          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
         </div>
       </div>
     </div>
@@ -54,7 +46,7 @@
 
   <main class="content" id="results-page">
     <section>
-      <div id="results-title" class="results-title" data-i18n="resultsTitle">Catalogue</div>
+      <div id="results-title" class="results-title">Catalogue</div>
       <div id="results" class="results-grid"></div>
     </section>
   </main>
@@ -62,17 +54,17 @@
   <div id="login-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
-        <div id="login-title" class="modal-title" data-i18n="loginTitle">connexion</div>
+        <div id="login-title" class="modal-title">connexion</div>
         <button id="login-close" class="modal-close" type="button">✕</button>
       </div>
       <form id="login-form">
-        <label id="login-email-label" class="modal-label" for="login-email" data-i18n="loginEmail">adresse mail</label>
+        <label id="login-email-label" class="modal-label" for="login-email">adresse mail</label>
         <input id="login-email" class="modal-input" type="email" required />
 
-        <label id="login-password-label" class="modal-label" for="login-password" data-i18n="loginPassword">mot de passe</label>
+        <label id="login-password-label" class="modal-label" for="login-password">mot de passe</label>
         <input id="login-password" class="modal-input" type="password" required />
 
-        <button id="login-submit" class="modal-submit" type="submit" data-i18n="loginSubmit">se connecter</button>
+        <button id="login-submit" class="modal-submit" type="submit">se connecter</button>
       </form>
     </div>
   </div>
@@ -84,21 +76,11 @@
 
       const resultsPage = document.getElementById("results-page");
       const results = document.getElementById("results");
-      const langSelect = document.getElementById("lang-select");
 
       const accountBtn = document.getElementById("account-btn");
       const loginBackdrop = document.getElementById("login-backdrop");
       const loginClose = document.getElementById("login-close");
       const loginForm = document.getElementById("login-form");
-
-      function getLang() {
-        return (window.I18N && window.I18N.getLang && window.I18N.getLang()) || "fr";
-      }
-
-      function t(key, lang) {
-        if (window.I18N && typeof window.I18N.t === "function") return window.I18N.t(key, lang);
-        return key;
-      }
 
       function escapeHtml(str) {
         return String(str)
@@ -118,7 +100,7 @@
         searchDropdown.innerHTML = "";
       }
 
-      function createArtistCard(artist, lang) {
+      function createArtistCard(artist) {
         const card = document.createElement("article");
         card.className = "artist-card";
 
@@ -148,14 +130,14 @@
 
         const name = document.createElement("div");
         name.className = "artist-name";
-        name.textContent = artist.name || t("unknownArtist", lang);
+        name.textContent = artist.name || "Artiste inconnu";
 
         const pill = document.createElement("span");
         pill.className = "artist-pill";
 
         let membersCount = 0;
         if (Array.isArray(artist.members)) membersCount = artist.members.length;
-        pill.textContent = membersCount > 1 ? t("groupLabel", lang) : t("soloLabel", lang);
+        pill.textContent = membersCount > 1 ? "Groupe" : "Solo";
 
         row.appendChild(name);
         row.appendChild(pill);
@@ -169,9 +151,7 @@
         if (year) parts.push(year);
 
         if (membersCount) {
-          const memberLabel = membersCount > 1
-            ? t("membersOther", lang).replace("{count}", membersCount)
-            : t("membersOne", lang);
+          const memberLabel = membersCount > 1 ? membersCount + " membres" : "1 membre";
           parts.push(memberLabel);
         }
 
@@ -189,40 +169,38 @@
         return card;
       }
 
-      function renderResults(artists, lang) {
+      function renderResults(artists) {
         showResultsPage();
         results.innerHTML = "";
         results.dataset.hasContent = "1";
 
         if (!artists || artists.length === 0) {
-          results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("emptyResults", lang)) + "</div>";
+          results.innerHTML = "<div class='results-empty'>" + escapeHtml("Aucun résultat") + "</div>";
           return;
         }
 
         const frag = document.createDocumentFragment();
         artists.forEach(function (artist) {
-          frag.appendChild(createArtistCard(artist, lang));
+          frag.appendChild(createArtistCard(artist));
         });
         results.appendChild(frag);
       }
 
-      function loadArtists(lang) {
-        const currentLang = lang || getLang();
+      function loadArtists() {
         fetch("/api/artists")
           .then(function (res) { return res.json(); })
-          .then(function (data) { renderResults(data, currentLang); })
+          .then(function (data) { renderResults(data); })
           .catch(function () {
             showResultsPage();
-            results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("apiError", currentLang)) + "</div>";
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml("Erreur lors du chargement des artistes.") + "</div>";
           });
       }
 
       function performSearch(query) {
-        const lang = getLang();
         const q = (query || "").trim();
 
         if (!q) {
-          loadArtists(lang);
+          loadArtists();
           return;
         }
 
@@ -233,11 +211,11 @@
               window.location.href = "/artist.html?id=" + encodeURIComponent(data[0].id);
               return;
             }
-            renderResults(data, lang);
+            renderResults(data);
           })
           .catch(function () {
             showResultsPage();
-            results.innerHTML = "<div class='results-empty'>" + escapeHtml(t("apiError", lang)) + "</div>";
+            results.innerHTML = "<div class='results-empty'>" + escapeHtml("Erreur lors de la recherche.") + "</div>";
           });
       }
 
@@ -344,19 +322,7 @@
         if (!e.target.closest(".search-box")) closeDropdown();
       });
 
-      const initialLang = getLang();
-      if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(initialLang);
-      loadArtists(initialLang);
-
-      document.addEventListener("languageChanged", function (e) {
-        const newLang = e.detail.lang;
-        if (results && results.dataset.hasContent === "1") loadArtists(newLang);
-      });
-
-      langSelect.addEventListener("change", function (e) {
-        const newLang = window.I18N ? window.I18N.setLang(e.target.value) : e.target.value;
-        loadArtists(newLang);
-      });
+      loadArtists();
 
       accountBtn.addEventListener("click", function () {
         loginBackdrop.classList.remove("hidden");

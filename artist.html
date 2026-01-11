@@ -2,18 +2,17 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title data-i18n="pageTitleArtist">Artiste – Groupie Tracker</title>
+  <title>Artiste – Groupie Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/artist.css">
-  <script src="/assets/js/translations.js" defer></script>
 </head>
 <body>
 
   <header class="top-nav">
     <div class="hero-controls">
-      <a href="/index.html" class="nav-home-link" data-i18n="navHome">Accueil</a>
-      <a href="/catalogue.html" class="nav-home-link" data-i18n="navCatalog">Catalogue</a>
+      <a href="/index.html" class="nav-home-link">Accueil</a>
+      <a href="/catalogue.html" class="nav-home-link">Catalogue</a>
 
       <div class="control-surface search-box">
         <span class="search-icon">🔍</span>
@@ -21,7 +20,6 @@
           id="search-input"
           class="search-input"
           type="text"
-          data-i18n-placeholder="searchPlaceholder"
           placeholder="recherche"
           autocomplete="off"
         />
@@ -30,24 +28,18 @@
 
       <div class="options">
         <div class="control-surface option-group">
-          <button id="account-btn" class="avatar-btn" data-i18n-title="accountBtn" title="Compte" data-i18n-aria-label="accountBtn" aria-label="Compte">👤</button>
-          <span>🌐</span>
-          <select id="lang-select" class="lang-select" title="Langue du site">
-            <option value="fr">FR</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-          </select>
+          <button id="account-btn" class="avatar-btn" title="Compte" aria-label="Compte">👤</button>
         </div>
       </div>
     </div>
   </header>
 
   <div class="artist-page">
-    <button id="backBtn" class="btn secondary btn-retour" data-i18n="backBtn" type="button">Retour</button>
+    <button id="backBtn" class="btn secondary btn-retour" type="button">Retour</button>
 
     <div class="artist-main-card">
-      <button id="prevArtistArrow" class="nav-arrow nav-left" data-i18n-aria-label="prevArtist" aria-label="Artiste précédent" data-i18n-title="prevArtist" title="Artiste précédent" type="button">←</button>
-      <button id="nextArtistArrow" class="nav-arrow nav-right" data-i18n-aria-label="nextArtist" aria-label="Artiste suivant" data-i18n-title="nextArtist" title="Artiste suivant" type="button">→</button>
+      <button id="prevArtistArrow" class="nav-arrow nav-left" aria-label="Artiste précédent" title="Artiste précédent" type="button">←</button>
+      <button id="nextArtistArrow" class="nav-arrow nav-right" aria-label="Artiste suivant" title="Artiste suivant" type="button">→</button>
 
       <div class="artist-content">
         <section id="overview" class="hero-card">
@@ -58,8 +50,8 @@
 
             <div class="artist-actions-row">
               <div class="artist-ctas">
-                <a href="#concerts" class="btn primary" data-i18n="concertsBtn">Concerts</a>
-                <a href="#relations" class="btn secondary" data-i18n="relationsBtn">Relations</a>
+                <a href="#concerts" class="btn primary">Concerts</a>
+                <a href="#relations" class="btn secondary">Relations</a>
               </div>
               <div class="artist-meta-chips" id="artist-chips"></div>
             </div>
@@ -72,17 +64,17 @@
 
         <div class="artist-panels">
           <article id="concerts" class="panel section-card">
-            <h3 data-i18n="concertsTitle">Concerts</h3>
+            <h3>Concerts</h3>
             <div id="concerts-list" class="concerts-container"></div>
           </article>
 
           <article id="relations" class="panel section-card">
-            <h3 data-i18n="relationsTitle">Relations</h3>
+            <h3>Relations</h3>
             <div id="relations-list" class="relations-container"></div>
           </article>
 
           <article id="members" class="panel panel--full section-card">
-            <h3 data-i18n="membersLabel">Membres</h3>
+            <h3>Membres</h3>
             <ul id="members-list" class="chips-list"></ul>
           </article>
         </div>
@@ -93,17 +85,17 @@
   <div id="login-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
-        <div id="login-title" class="modal-title" data-i18n="loginTitle">connexion</div>
+        <div id="login-title" class="modal-title">connexion</div>
         <button id="login-close" class="modal-close" type="button">✕</button>
       </div>
       <form id="login-form">
-        <label id="login-email-label" class="modal-label" for="login-email" data-i18n="loginEmail">adresse mail</label>
+        <label id="login-email-label" class="modal-label" for="login-email">adresse mail</label>
         <input id="login-email" class="modal-input" type="email" required />
 
-        <label id="login-password-label" class="modal-label" for="login-password" data-i18n="loginPassword">mot de passe</label>
+        <label id="login-password-label" class="modal-label" for="login-password">mot de passe</label>
         <input id="login-password" class="modal-input" type="password" required />
 
-        <button id="login-submit" class="modal-submit" type="submit" data-i18n="loginSubmit">se connecter</button>
+        <button id="login-submit" class="modal-submit" type="submit">se connecter</button>
       </form>
     </div>
   </div>
@@ -215,15 +207,6 @@
     let allArtists = [];
     let currentArtistIndex = -1;
 
-    function getLang() {
-      return (window.I18N && window.I18N.getLang && window.I18N.getLang()) || "fr";
-    }
-
-    function t(key, lang) {
-      if (window.I18N && typeof window.I18N.t === "function") return window.I18N.t(key, lang);
-      return key;
-    }
-
     function closeDropdown() {
       const dd = document.getElementById("search-dropdown");
       dd.classList.remove("active");
@@ -288,7 +271,6 @@
     }
 
     function performSearch(query) {
-      const lang = getLang();
       const q = String(query || "").trim();
       if (!q) return;
 
@@ -302,7 +284,7 @@
           window.location.href = "/catalogue.html?search=" + encodeURIComponent(q);
         })
         .catch(function () {
-          alert(t("apiError", lang));
+          alert("Erreur lors de la requête API.");
         });
     }
 
@@ -507,21 +489,10 @@
         return;
       }
 
-      const activeLang = getLang();
-      if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(activeLang);
-
       const backBtn = document.getElementById("backBtn");
       if (backBtn) {
         backBtn.addEventListener("click", function () {
           window.location.href = "/catalogue.html";
-        });
-      }
-
-      const langSelect = document.getElementById("lang-select");
-      if (langSelect) {
-        langSelect.addEventListener("change", function (e) {
-          if (window.I18N && window.I18N.setLang) window.I18N.setLang(e.target.value);
-          location.reload();
         });
       }
 

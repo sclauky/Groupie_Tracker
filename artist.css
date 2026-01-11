@@ -9,7 +9,7 @@
   position: fixed;
   top: calc(var(--nav-height) + 14px);
   right: 28px;
-  z-index: 10000;
+  z-index: 9998;
 }
 
 .artist-main-card {

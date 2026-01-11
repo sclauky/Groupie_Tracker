@@ -225,15 +225,6 @@ body.detail-open {
   cursor: pointer;
 }
 
-.lang-select {
-  border: none;
-  background: transparent;
-  font-size: 12px;
-  outline: none;
-  color: inherit;
-  cursor: pointer;
-}
-
 .hero {
   margin-top: 0;
   padding: 0;
@@ -786,10 +777,6 @@ body.detail-open #results-page {
     font-size: 11px;
   }
 
-  .lang-select {
-    font-size: 11px;
-  }
-
   .search-box {
     order: 10;
     flex: 1 1 100%;
@@ -824,10 +811,6 @@ body.detail-open #results-page {
   .avatar-btn {
     width: 24px;
     height: 24px;
-    font-size: 10px;
-  }
-
-  .lang-select {
     font-size: 10px;
   }
 
@@ -867,4 +850,26 @@ html {
 
 *:focus {
   transition: none !important;
+}
+
+.filter-select {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  padding: 8px 12px;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.filter-select:focus {
+  border-color: rgba(139, 92, 246, 0.55);
+}
+
+.filter-select option {
+  background: rgb(18, 10, 34);
+  color: rgba(255, 255, 255, 0.95);
 }
