@@ -155,7 +155,7 @@ func (a *App) ServeHTTP() {
 				return
 			}
 
-			// Optionnel : envoyer un mail de confirmation (voir commentaire en bas)
+			// Optionnel : envoyer un mail de confirmation (voir commentaire en dessous)
 
 			// afficher merci
 			data := map[string]interface{}{

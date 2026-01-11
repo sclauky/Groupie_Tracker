@@ -213,6 +213,10 @@
       dd.innerHTML = "";
     }
 
+    function formatLocationName(location) {
+      return String(location || "").replace(/-/g, ", ").replace(/_/g, " ");
+    }
+
     function renderSuggestions(items) {
       const dd = document.getElementById("search-dropdown");
       dd.innerHTML = "";
@@ -426,7 +430,7 @@
           concertBlock.className = "concert-block";
 
           const locationTitle = document.createElement("h4");
-          locationTitle.textContent = String(location).replace(/-/g, ", ").replace(/_/g, " ");
+          locationTitle.textContent = formatLocationName(location);
           concertBlock.appendChild(locationTitle);
 
           const datesList = document.createElement("ul");
@@ -443,30 +447,22 @@
         if (relContainer) {
           const chip = document.createElement("span");
           chip.className = "chip";
-          chip.textContent = String(location).replace(/-/g, ", ").replace(/_/g, " ");
+          chip.textContent = formatLocationName(location);
           relContainer.appendChild(chip);
         }
       });
     }
 
-    function loadRelations(relationsUrl) {
+    function loadRelations(datesLocations) {
       const concertsList = document.getElementById("concerts-list");
-      if (concertsList) concertsList.innerHTML = "<p>Chargement des concerts...</p>";
+      if (concertsList) concertsList.innerHTML = "";
 
-      if (!relationsUrl) {
+      if (!datesLocations || Object.keys(datesLocations).length === 0) {
         if (concertsList) concertsList.innerHTML = "<p>Aucune information sur les concerts</p>";
         return;
       }
 
-      fetch(relationsUrl)
-        .then(function (res) { return res.json(); })
-        .then(function (relationsData) {
-          const datesLocations = relationsData && relationsData.datesLocations ? relationsData.datesLocations : {};
-          renderConcertsFromRelations(datesLocations);
-        })
-        .catch(function () {
-          if (concertsList) concertsList.innerHTML = "<p>Erreur lors du chargement des concerts</p>";
-        });
+      renderConcertsFromRelations(datesLocations);
     }
 
     document.addEventListener("keydown", function (e) {
@@ -591,7 +587,7 @@
 
           setupArtistNavigation(allArtists, artistId);
           setHeader(artist);
-          loadRelations(artist.relations);
+          loadRelations(artist.datesLocations);
         })
         .catch(function () {
           alert("Erreur lors du chargement de l'artiste");

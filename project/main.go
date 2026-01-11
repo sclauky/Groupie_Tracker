@@ -10,15 +10,16 @@ import (
 )
 
 type Artist struct {
-	Id           int      `json:"id"`
-	Name         string   `json:"name"`
-	Image        string   `json:"image"`
-	Members      []string `json:"members"`
-	CreationDate int      `json:"creationDate"`
-	FirstAlbum   string   `json:"firstAlbum"`
-	Locations    string   `json:"locations"`
-	ConcertDates string   `json:"concertDates"`
-	Relations    string   `json:"relations"`
+	Id             int                 `json:"id"`
+	Name           string              `json:"name"`
+	Image          string              `json:"image"`
+	Members        []string            `json:"members"`
+	CreationDate   int                 `json:"creationDate"`
+	FirstAlbum     string              `json:"firstAlbum"`
+	Locations      string              `json:"locations"`
+	ConcertDates   string              `json:"concertDates"`
+	Relations      string              `json:"relations"`
+	DatesLocations map[string][]string `json:"datesLocations,omitempty"`
 }
 
 type Relation struct {
@@ -76,6 +77,28 @@ func HandlerArtistes() ([]Artist, error) {
 	if err := json.Unmarshal(body, &artists); err != nil {
 		fmt.Println("Erreur lors du décodage JSON :", err)
 		return nil, err
+	}
+
+	// Fetch relations for each artist
+	for i := range artists {
+		relUrl := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/relation/%d", artists[i].Id)
+		relResp, err := http.Get(relUrl)
+		if err != nil {
+			fmt.Println("Erreur lors du fetch relation:", err)
+			continue
+		}
+		relBody, err := io.ReadAll(relResp.Body)
+		relResp.Body.Close()
+		if err != nil {
+			fmt.Println("Erreur lecture relation body:", err)
+			continue
+		}
+		var rel Relation
+		if err := json.Unmarshal(relBody, &rel); err != nil {
+			fmt.Println("Erreur décodage relation:", err)
+			continue
+		}
+		artists[i].DatesLocations = rel.DatesLocations
 	}
 
 	return artists, nil
@@ -241,6 +264,6 @@ func main() {
 		fs.ServeHTTP(w, r)
 	})
 
-	log.Println("Server started: http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	log.Println("Server started: http://localhost:8081")
+	log.Fatal(http.ListenAndServe(":8081", mux))
 }
