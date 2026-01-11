@@ -22,18 +22,32 @@ type Artist struct {
 }
 
 type Relation struct {
-	Id        int                 `json:"id"`
-	Relations map[string][]string `json:"RelationLocations"`
+	Id             int                 `json:"id"`
+	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
 type Date struct {
-	Id             int                 `json:"id"`
-	DatesLocations map[string][]string `json:"DatesLocations"`
+	Id    int      `json:"id"`
+	Dates []string `json:"dates"`
 }
 
 type Lieux struct {
-	Id             int                 `json:"id"`
-	DatesLocations map[string][]string `json:"LieuxLocations"`
+	Id        int      `json:"id"`
+	Locations []string `json:"locations"`
+	Dates     string   `json:"dates"`
+}
+
+// pour lire les index d'api
+type RelationWrapper struct {
+	Index []Relation `json:"index"`
+}
+
+type DateWrapper struct {
+	Index []Date `json:"index"`
+}
+
+type LieuxWrapper struct {
+	Index []Lieux `json:"index"`
 }
 
 // artistes
@@ -68,13 +82,13 @@ func HandlerArtistes() ([]Artist, error) {
 }
 
 // lieux
-func HandlerLieu() {
+func HandlerLieu() ([]Lieux, error) {
 	url := "https://groupietrackers.herokuapp.com/api/locations"
 
 	response, err := http.Get(url)
 	if err != nil {
 		fmt.Println("Erreur lors de la requête HTTP :", err)
-		return
+		return nil, err
 
 	}
 
@@ -82,61 +96,62 @@ func HandlerLieu() {
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		fmt.Println("Erreur lors de la lecture de la réponse :", err)
-		return
+		return nil, err
 	}
 
 	fmt.Println(string(body))
-	//decoage json
-	var lieu []Lieux
-	if err := json.Unmarshal(body, &lieu); err != nil {
+	//decodage json
+	var wrapper LieuxWrapper
+	if err := json.Unmarshal(body, &wrapper); err != nil {
 		fmt.Println("Erreur lors du décodage JSON :", err)
-		return
+		return nil, err
 	}
 
-	for _, rel := range lieu {
-		fmt.Printf("ID: %d, Relations: %s\n", rel.Id, rel.DatesLocations)
+	for _, rel := range wrapper.Index {
+		fmt.Printf("ID: %d, Locations: %s\n", rel.Id, rel.Locations)
 	}
+	return wrapper.Index, nil
 }
 
 // dates
-func HandlerDate() {
+func HandlerDate() ([]Date, error) {
 	url := "https://groupietrackers.herokuapp.com/api/dates"
 
 	response, err := http.Get(url)
 	if err != nil {
 		fmt.Println("Erreur lors de la requête HTTP :", err)
-		return
+		return nil, err
 	}
 
 	defer response.Body.Close()
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		fmt.Println("Erreur lors de la lecture de la réponse :", err)
-		return
+		return nil, err
 	}
 
 	fmt.Println(string(body))
-	//decoage json
-	var date []Date
-	if err := json.Unmarshal(body, &date); err != nil {
+	//decodage json
+	var wrapper DateWrapper
+	if err := json.Unmarshal(body, &wrapper); err != nil {
 		fmt.Println("Erreur lors du décodage JSON :", err)
-		return
+		return nil, err
 	}
 
-	for _, rel := range date {
-		fmt.Printf("ID: %d, Relations: %s\n", rel.Id, rel.DatesLocations)
+	for _, rel := range wrapper.Index {
+		fmt.Printf("ID: %d, Dates: %s\n", rel.Id, rel.Dates)
 	}
-
+	return wrapper.Index, nil
 }
 
 // relations
-func HandlerRelation() {
+func HandlerRelation() ([]Relation, error) {
 
 	url := "https://groupietrackers.herokuapp.com/api/relation"
 	response, err := http.Get(url)
 	if err != nil {
 		fmt.Println("Erreur lors de la requête HTTP :", err)
-		return
+		return nil, err
 
 	}
 
@@ -144,20 +159,21 @@ func HandlerRelation() {
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		fmt.Println("Erreur lors de la lecture de la réponse :", err)
-		return
+		return nil, err
 	}
 
 	fmt.Println(string(body))
 	// Décodage JSON
-	var relation []Relation
-	if err := json.Unmarshal(body, &relation); err != nil {
+	var wrapper RelationWrapper
+	if err := json.Unmarshal(body, &wrapper); err != nil {
 		fmt.Println("Erreur lors du décodage JSON :", err)
-		return
+		return nil, err
 	}
 
-	for _, rel := range relation {
-		fmt.Printf("ID: %d, Relations: %s\n", rel.Id, rel.Relations)
+	for _, rel := range wrapper.Index {
+		fmt.Printf("ID: %d, DatesLocations: %s\n", rel.Id, rel.DatesLocations)
 	}
+	return wrapper.Index, nil
 }
 
 func filterArtists(artists []Artist, query string) []Artist {
